@@ -144,4 +144,3 @@ python -m vt_holter.pipeline --help
 
 Полный обзор: `research/literature_review_VT_Holter.md`.
 
-**Author:** DanilkaCrazy — https://github.com/DanilkaCrazy
