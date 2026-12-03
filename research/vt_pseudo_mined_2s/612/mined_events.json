@@ -1,0 +1,28 @@
+[
+  {
+    "event_id": "VT_000001",
+    "record_id": "612",
+    "start_time": 1703.0,
+    "end_time": 1712.0,
+    "duration_seconds": 9.0,
+    "max_probability": 0.9713752269744873,
+    "mean_probability": 0.679739797487855,
+    "quality_status": "reviewed",
+    "model_version": "vt_holter_v1",
+    "review_status": "pending",
+    "onset_uncertain": true
+  },
+  {
+    "event_id": "VT_000002",
+    "record_id": "612",
+    "start_time": 1720.0,
+    "end_time": 2100.0,
+    "duration_seconds": 380.0,
+    "max_probability": 0.989342212677002,
+    "mean_probability": 0.8632880485859898,
+    "quality_status": "reviewed",
+    "model_version": "vt_holter_v1",
+    "review_status": "pending",
+    "onset_uncertain": true
+  }
+]

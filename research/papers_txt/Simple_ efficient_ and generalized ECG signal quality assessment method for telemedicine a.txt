@@ -1,0 +1,782 @@
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+Simple, Efficient, and Generalized ECG Signal 
+Quality Assessment Method 
+Fotsing Kuetche1, Noura Alexendre1*, Ntsama Eloundou Pascal2, Welba Colince3, Simo Thierry1 
+1Department of Physics, University of Ngaoundere, Ngaoundere, Cameroon. 
+2Department of Physics, University of Bertoua, Bertoua, Cameroon 
+3Department of Fundamental Sciences, National Advanced School of Mines and Petroleum Industries, University 
+of Maroua, P. O. Box 46, Maroua, Cameroon. 
+*Corresponding author 
+ 
+Email: fotsing.fk@gmail.com, nouraalexendre@gmail.com, pentsama@yahoo.fr, 
+welbacolince@yahoo.fr,  simothierry51@yahoo.fr  
+ 
+ 
+Abstract 
+ 
+In an unsupervised environment, electrocardiogram signals are recorded by paramedics, often 
+during daily activities in the case of prolonged monitoring. As a result, errors and noise can 
+occur. These can lead to false diagnoses b y the automated arrhythmia detection system or 
+wasted time by the cardiologist. This study proposed a novel morphology -based method for 
+assessing ECG signal quality. It consists of three main steps: (1) feasibility condition checking, 
+(2) average beat corr elation algorithm, and (3) beat similarity checking algorithm. The 
+algorithm uses empirical probability functions to automatically adapt the quality score 
+according to the presence of pathological beats and (or) noises. We evaluated the proposed 
+method on three datasets extracted from six public databases. We replicated five studies for 
+comparison and considered both three -quality classes ('Bad', 'HR' and 'Diagnostic') and two -
+quality classes ('Acceptable' and 'Unacceptable'). For the three-class classification, we obtained 
+an average accuracy of 80.92%, while for the two -class, our algorithm achieved an average 
+specificity of 98.38%, a sensitivity of 94.59% and an accuracy of 97.1%.  The results showed 
+that our method achieves high accuracy, specificity and  generalisability, outperforming the 
+simple heuristic rule, machine learning and deep learning methods. Moreover, our algorithm 
+requires less computational time, making it suitable for telemedicine applications. 
+ 
+Keys-words: Electrocardiogram; Signal quality assessment; Beat clustering; Motion artefacts; 
+Decision rules; Telemedicine. 
+  
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+1 Introduction 
+ 
+Cardiovascular disease (CVD) will cause more than 23 million deaths by 2030 . They are the 
+leading cause of death worldwide (17.9 million deaths in 2019), with more than three-quarters 
+of these deaths occurring in developing countries (low - and middle -income)[1,2]. These 
+Countries have a low ratio of healthcare staff per inhabitant: 1.4 doctors per 1000 inhabitants. 
+In addition, the distribution between rural and urban areas is unequal, with most doctors in 
+urban areas. Therefore, Access to healthcare in rural areas is a challenge that telemedicine can 
+address. Telemedicine systems commonly use smartphones to communicate ECGs to the 
+practitioner. The entry into the market of low-cost smartphones and portable ECG devices is an 
+opportunity for small economies: the continuous monitoring of vital functions of people at risk 
+can be done regularly and outside the hospital, thus reducing the cost of care. However, outside 
+health centres, ECGs are acquired by inexperienced persons or patients themselves. In addition, 
+the patient may be mobile for prolonged recordings. As a result, these ECGs may contain noise, 
+leading to diagnostic errors. Therefore, it is necessary to develop systems to discriminate 
+between noisy and healthy segments. Such systems are called ECG Signal Quality Assessment 
+(SQA) Algorithms.   
+SQA gained popularity with the Computer in Cardiology 2011 challenge that aimed to develop 
+methods for testing the clinical usability of a 12 -channel, 10-second ECG recording. Most of 
+the methods proposed were based on combi nations of rules and, or the extraction of signal 
+quality indices (SQI) followed by a classifier [3]. Commonly used rules were: the detection of 
+flat lines and saturation, poorly connected channels, very wide or very low amplitudes, and 
+isoelectric line drift [4–9]. Simple to implement, these rules provided the highest scores at CinC 
+2011. Most algorithms us e them as feasibility conditions before extracting SQIs. SQIs are 
+diverse and usable with or without a classifier. Clifford et al. [10] used the percentage of beats 
+detected on  each channel and also detected on all channels (iSQI), the percentage of beats 
+detected by wqrs and also detected by eplimited (bSqi), the power ratio P(5-20Hz)/P(0-62. 5Hz) 
+(fSQI), the thir d-order moment ( skewness, sSQI), fourth-order moment ( kurtosis, kSQI), and 
+the percentage of signal corresponding to the flat line (ftSQI). They used these SQIs with 
+machine learning methods: linear discriminant analysis (LDA), naive Bayes method (NB), 
+support vector machine (SVM), and multilayer perceptron (MLP) . Behar et al. [11] used an 
+SVM with a Gaussian kernel with the rSQI (ratio of the number of beats detected by eplimited 
+and wqrs), the pSQI (relative power of the QRS complex), the basSQI ( relative power of the 
+baseline), the bSQI, sSQI, kSQI, and pcaSQI as inputs. Liu et al. [12] proposed a general bSQI 
+(GbSQI) by exploring 10 QRS complex detectors. They found better results while combining 
+U3, UNSW, DOM, and OKB QRS detectors . Xie et al.  [13] developed a signal quality 
+assessment (SQA) method based on waveform delineation. Five indices, including the multi -
+scale non-linear amplitude statistical distribution (adSQI1, adSQI2), the proportion of energy 
+related to the T wave (ptSQI) and the heart rates calculated from the R and T waves (rHR and 
+tHR, respectively) were calculated and provided as inputs to an MLP.  Shahriari et al.  [14] 
+adopted the structural similarity measure to compare images of two ECG recordings. They 
+found that method better than basSQI, kSQI, and sSQI. Satija et al. [15] proposed to detect and 
+classify different noises using a modified version of the empirical decomposition mode to 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+extract short-term temporal features such as the absolute m aximum amplitude, the number of 
+zero crossings and the local maximum amplitude of the peak of the autocorrelation function . 
+Smital et al. [16] have proposed calculating the SNR curve using the Wiener wavelet filter in 
+the time domain or the time-frequency domain by short-term Fourier transform. John et al. [17] 
+proposed a method based on signal morphology (cSQI) that assesses how far the signal is 
+similar to the expected waveform. Adaptive QRS pattern matching, combined with a set of 
+feasibility rules, has been used by Orphanidou et al. [18]. The optimal threshold for the average 
+correlation coefficient between the model and the detected complexes was 0.66. Although 
+complex to compute, some studies used non -linear features like Lempel -ziv complexity (LZ -
+SQI), encoded Lempel -ziv complexity (ELZ -SQI), hurst exponent (HE -SQI), approximate 
+entropy (ApEn -SQI), sample entropy (SaEn -SQI), fuzzy entropy (FuzEn -SQI), and fuzzy 
+measurement entropy (FMEn -SQI) [19–21]. Particularly, Fu et al. [19] extracted the ApEn, 
+SaEn, FMEn, HE, kSQI and five features from the power spectral density (PSD). They compare 
+the performance of three algorithms: two machine learning (SVM and least squares SVM (LS-
+SVM)) and one deep -learning (long short -term memory, LSTM). The LSTM algorithm 
+obtained the best results. Zhou et al. [22] used a deep neural network with two 1-D convolution 
+layers and two fully connected layers . In another study, they used a conditional generative 
+adversarial network (CGAN) model to obtain an ECG segment generator, thereby increasing 
+the amount of training data  [23]. To determine signal quality, they use d a deep structure with 
+three branches: 2 CNN branches and one LSTM branch. Liu et al. [24] used a CNN with three 
+convolutional layers to extract features from Stockwell transform (S-Transform) spectrograms. 
+They combined the spectrogram images with manually extracted statistical features.  Liu et al. 
+[25] used wavelet scattering and LSTM to classify 3 ECG quality classes.  
+As shown in the literature, most studie s used machine learning and deep learning methods for 
+classification. Therefore, these models inherit the problems of machine learning, mainly 
+generalisability. The generalizability increases when the training database contains many 
+rhythms and noisy signa ls captured in real -life conditions. In addition, the patients should 
+belong to a wide range of ages and demographic zone since QRS and P waves collected in 
+different environments or patients present variable morphologies [26]. Such a database remains 
+an unresolved challenge [27,28]. In addition, on large datasets, better performance is obtained 
+with deeper models (higher number of parameters). As a result, the model is more complex and 
+heavier to deploy on portable devices.  This study proposes a new morphology -based method 
+for ECG signal quality assessment. This method can distinguish ch anges in the beat type, 
+making it generalizable to many arrhythmia types and databases. We con sider three and two 
+ECG signal quality classes. 
+2 Material and Methods 
+2.1 Databases 
+For this study, we used six freely available public databases: 
+• The Physionet CinC 2017 Challenge Dataset: The CinC 2017 database contains 8528 
+single lead channel ECG signals obtained by AliveCor handheld device. The signals are 
+sampled at 300 Hz and have durations between 9~60 seconds. Each signal is annotated 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+and belongs to one of 4 c lasses: normal sinus rhythm (5154), atrial fibrillation (771), 
+other rhythms (2557), and noisy recordings (46) [29]. 
+• The Physionet CinC 2011 Challenge: Physionet/CinC Challenge 2011 dataset A, 
+recorded at 500 Hz, consists of 1000 12-lead ECG recordings (leads I-III, aVR, aVL, 
+aVF, V1-V6) of 10 seconds. The recordings were annotated and grouped into two 
+classes: acceptable(773) and unacceptable (225) [30]. 
+• The MIT-BIH Atrial Fibrillation Database (afDB): The afDB database contains 25 
+long-term ECG recordings from people with atrial fibrillation. Each recording contains 
+two ECG signals sampled at 250 Hz, obtained using ambulatory ECG recorders 
+(recording bandwidth: 0.1 Hz ~ 40 Hz). The signals are annotated according to four 
+labels: (AFIB (atrial fibrillation), (AFL (atrial flutter), (J (AV junctional rhythm) and 
+(N (used to indicate all other rhythms) [31]. 
+• The PTB-XL database:  The PTB -XL database contains 21837 ECGs. The signals 
+come from 18885 patients, 52% of whom are men and 48% women, with ages ranging 
+from 0 to 95 years (median 62 and inter-age range 22). Each recording lasts 10 seconds 
+and includes channels I, II, III, AVL, AVR, AVF and V1 to V6. In addition, the database 
+offers the original recordings, which are sampled at 500 Hz and a downsampled version 
+at 100 Hz. The database contains a wide range of rhythms and pathologies [32,33]. 
+• The Brno University Quality database  (BUQB): The BUQB database contains 18 
+single-lead ECG recordings and associated three-axis accelerometer data. The data were 
+recorded from 15 subjects in real -life conditions. The ECG signals were sampled at 
+1000 Hz and are more than 24h-long durations [34].  
+• The TELE ECG database (TeleDB):  The TeleDB database consists of 250 ECG 
+recordings recorded using the TeleMedCare Health monitor (TeleMedCare Pty. Ltd. 
+Sydney, Australia). These monitors use dry metal Ag/AgCl plate electrodes that the 
+patient holds with each hand. The sampling frequency is 500 Hz [35]. 
+• The Database of wearable dynamic electrocardiogram (weaDB):  The ECGs in 
+weaDB were collected at 400 Hz using a portable ECG monitor. The ECGs in weaDB 
+were collected at 400 Hz using a portable ECG monitor [36]. weaDB consists of two 
+databases: a signal quality database (weaDB1) and an arrhythmia database (weaDB2). 
+weaDB1 contains 300 10 -second recordings grouped into three signal quality 
+categories: good (A), fair (B) and poor (C). weaDB2 contains 2000 single -channel 30-
+second arrhythmia ECG recordings sampled at 400 Hz. The database comes from 200 
+patients (aged between 18 and 82) and has three classes: sinus arrhythmia, atrial 
+arrhythmia, and ventricular arrhythmia. 
+ 
+2.2 Data preparation and labelling 
+From the CinC 2017 database, we extracted a total  of 5308 ECG signals, of which 1764 were 
+from the "AF" class, 1031 from the "NSR" class, 2318 from the "Others" class, and 196 fro m 
+the "Noisy" class. For the "AF ", "NSR", and "Others" classes, the signals were selected and 
+segmented into 10-second segments without overlap. In particular, we manually inspected the 
+"Others" class in order to increase the number of segments with mixed beats. Moreover, to 
+increase the number of unacceptable signals, signals in the "Noisy" class were extracted with a 
+5-second overlap when they were greater than or equal to 15 seconds. In addition, the TeleECG 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+database, CinC 2011, and afDB signal 08455 were manually inspected to select unacceptable 
+segments. 
+The segments are annotated according to two classes: 
+Acceptable: "All the R peaks are identifiable, and the P and T waves show few/no deformities". 
+Unacceptable: "Not all the R peaks are visible, the signal presents amplitude saturation or is 
+very noisy". 
+Finally, we had 7113 ECG signals: 4951 acceptable and 2162 unacceptable.  In the rest of the 
+paper, we'll use "DB1" to refer to this dataset. Fig 1 shows some examples of acceptable and 
+unacceptable signals. 
+We used signal 105001 from the BUQB database to obtain 3000 segments evenly distributed 
+between the "good", "average", an d "bad" classes. For this purpose, we used the annotators' 
+consensus. We will use "Brno" to refer to this dataset. 
+ 
+Fig. 1 Acceptable quality signals (a-c), Unacceptable quality signals (d-f). 
+ 
+2.3 Proposed Method 
+Fig. 2 shows the proposed algorithm. It comprises three main stages: (1) the feasibility 
+conditions check (flat line and saturation detection, pure noise detection, and conditions based 
+on detected QRS), (2) the Beats' average correlation algorithm, and (3) the  Beats' similarity 
+check algorithm. 
+
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+ 
+Fig. 2 Flowchart of the proposed Method. 
+2.3.1 Feasibility Conditions Checks 
+• Flat lines and saturation 
+This feasibility condition is very common in SQA. According to  Hayn et al. [5], when the 
+proportion of samples with amplitudes equal to those of the  previous sample is greater than 
+80%, the signal has a flat line. Since signals from different devices can have different 
+resolutions, the flat or saturated signal can sometimes correspond to micro -variations. For 
+greater generalisation, we first normalised the signal between 0 and 1000. We then considered 
+a sequence of samples to be constant when the first derivative was equal to -1, 0 or 1. Saturation 
+or a flat line was detected when the proportion exceeded 1.5 seconds. 
+• Pure Noise Detection 
+We used the nu mber of zero crossings (nzc) to detect pure noise (Gaussian noise (GN)). The 
+signal is scaled to the range [-1, 1] to perform the calculation. As shown in Figure 1a, a signal 
+containing Gaussian noise should have a higher nzc than good signals or other typ es of noise. 
+To illustrate, Figure 3 (a) and (b) shows the nzc distribution for the PTB-XL (lead I, II and III) 
+and weaDB2 databases, which are free from Gaussian noise. We can see that the density is 
+accentuated in the 10~50 range and tends to disappear a bove 100. For signals containing 
+Gaussian noise, nzc is strongly distributed between 400 and 1400 (Fig. 3 c). To detect the 
+presence of GN, the nzc of each signal is compared with an upper threshold. The Gaussian noise 
+detection rule is defined as follows: 
+𝐆𝐍 =  {𝐘𝐞𝐬, 𝐢𝐟 𝐧𝐳𝐜 ≥ 𝟐𝟎𝟎
+𝐍𝐨, 𝐎𝐭𝐡𝐞𝐫𝐰𝐢𝐬𝐞      ( 1 ) 
+When GN is detected, the signal is directly classified as unacceptable. 
+Unacceptable Signal Acceptable Signal
+QRS Detector
+Flat line/saturation 
+24<HR<240
+Diag quality
+Beats’ Similarity Check 
+Algorithm
+Bad quality
+Yes
+ECG Signal
+Beats’ Average correlation 
+Algorithm
+iScore
+<L1 [L1, L2[ ≥L2
+HR quality
+aScore
+No
+<L3 [L3, L2[ ≥L2
+Yes
+Pure Noise detection 
+No abrupt QRS 
+amplitude change
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+ 
+Fig. 3 𝒏𝒛𝒄 repartition for a) PTB-XL and b) weaDB2. 
+• Conditions based on detected QRS 
+For this study, we used the Pan -Tompkins (PT) algorithm. The PT algorithm is a widely used 
+QRS complex detector for cardiac disease monitoring. Using the PT algorithm, we extracted 
+the RR intervals and the difference between the amplitudes of the detected R peaks. The first 
+condition evaluates the feasibility of the heart rate (HR). Acceptable HRs are between 24 and 
+240 bpm. The second condition uses the differences between the ampli tudes to detect abrupt 
+changes. Fig. 4 shows the distribution of maxima of amplitude variations ( 𝑄𝑅𝑆𝑎𝑚𝑝) for the 
+PTB-XL database (lead I, II, and III) and the weaDB2 database. Most of the 𝑄𝑅𝑆𝑎𝑚𝑝 are in the 
+interval [0; 0.2] and range up to 0.7. we selected 𝑄𝑅𝑆𝑎𝑚𝑝 = 0.9 as the maximum threshold for 
+acceptable quality signals. The rule can be resume as: 
+𝐜𝐨𝐧𝐝𝐢𝐭𝐢𝐨𝐧 𝟑 =  { 𝐲𝐞𝐬, 𝐢𝐟 (𝟐𝟒 ≤ 𝐇𝐑 ≤ 𝟐𝟒𝟎)  𝐚𝐧𝐝 (𝐐𝐑𝐒𝐚𝐦𝐩 < 𝟎. 𝟗)
+𝐍𝐨,                          𝐎𝐭𝐡𝐞𝐫𝐰𝐢𝐬𝐞    ( 2 ) 
+ 
+Fig. 4 𝑸𝑹𝑺𝒂𝒎𝒑 distribution for (a) PTB-XL and ( b) weaDB2. 
+2.3.2 Beats' average correlation algorithm 
+The basic algorithm is used to classify quality by Orphanidou et al. [18] and Liu et al. [20]. We 
+propose a modified version: 
+1) From the output of the QRS detector, we compute the mean and median of the RR 
+intervals, retaining the smaller of the two values (β). 
+2) We extract the QRS complexes using a window of size β, centred on each detected 
+R peak. 
+3) We then calculate 𝑀𝑥, the intercorrelation coefficient matrix between the different 
+beats. We deduce 𝐺𝑥, the matrix containing the average intercorrelation coefficient 
+(a) 
+ (b) 
+nzc 
+ nzc 
+Density 
+Density 
+(a) 
+ (b) 
+𝑄𝑅𝑆𝑎𝑚𝑝 
+ 𝑄𝑅𝑆𝑎𝑚𝑝 
+Density 
+Density 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+between one QRS complex and the others. The signal quality index, referred to here 
+as iScore (initial quality score), is obtained by averaging. 
+𝐌𝐱 =  [
+𝒄𝟏𝟏 ⋯ 𝒄𝟏𝑵
+⋮ ⋱ ⋮
+𝒄𝑵𝟏 ⋯ 𝒄𝑵𝑵
+] , 𝒘𝒊𝒕𝒉 𝒄𝒊𝒋 =  
+∑ (𝐁𝐢– 𝛍𝐁𝐢).(𝐁𝐣– 𝛍𝐁𝐣)𝛃
+𝟏
+√∑ (𝐁𝐢– 𝛍𝐁𝐢)
+𝟐
+.∑ (𝐁𝐣– 𝛍𝐁𝐣)𝟐𝐍
+𝟏
+𝛃
+𝟏
+    ( 3 ) 
+𝐆𝐱 =  [𝒄𝒎𝟏 … 𝒄𝒎𝑵], 𝐰𝐢𝐭𝐡 𝐜𝐦𝐣 =  ∑
+𝐜𝟏𝐣
+𝐍
+𝐍
+𝐣=𝟏     ( 4 ) 
+𝒊𝑺𝒄𝒐𝒓𝒆 =  ∑
+𝐜𝐦𝐣
+𝐍
+𝐍
+𝐣=𝟏      ( 5 ) 
+The native Template Matching algorithm used the median as the size of the QRS complex 
+extraction window. However, to generalise, we found that taking the smaller values between 
+the mean and the median is adequate. The median and the mean are two indicators of the central 
+tendency of a data series. We have found that for non -symmetrical RR series (irregular 
+rhythms), it is preferable to use the median while the mean is adequate in other cases. 
+Once the 𝑖𝑠𝑐𝑜𝑟𝑒 is computed, the signal is directly classified as “Diag” quality (𝑖𝑆𝑐𝑜𝑟𝑒 ≥  𝐿2) 
+or “Bad” quality (𝑖𝑆𝑐𝑜𝑟𝑒 <  𝐿1). Otherwise (𝐿1 ≤ 𝑖𝑆𝑐𝑜𝑟𝑒 < 𝐿2), we proceed to the next step. 
+ 
+2.3.3  Beats’ Similarity Check Algorithm 
+This step is the main strength and novelty of the proposed approach. The iScore measures the 
+morphological consistency between the detected beats. However, for segments containing 
+mixed beats, noises, or both, it can be reduced, so the score needs to be adjusted. This algorithm 
+is a clustering algorithm. In recent years, the D eep Embedding Network, K -means, Fuzzy c -
+means, and Gaussian mixture models algorithm are commonly applied in ECG complexes 
+clustering [37]. However, the drawbacks are high complexity for some and a priori knowledge 
+of the number of clusters for most. It is not appropriate here because we do not know a priori 
+what caused a low iScore, which could be the presence of motion artefacts, mixed b eats, or a 
+combination of both. Our algorithm looks for similarities between different QRS complexes 
+and clusters by using two thresholds (Thr1 and Thr2). The steps are: 
+1) Determine 𝑖𝑎, the index of the main beat (the beat with the highest average 
+intercorrelation coefficient) using 𝐺𝑥. 
+2) Split the detected beats into two groups (good/suspect) using the threshold 
+Thr1=0.65; all the beats with an average intercorrelation coefficient lower than Thr1 
+fall into the "suspect" category. 
+𝐌𝐱𝐚 = 𝐌𝐱(𝑖𝑎) = [𝑐1𝑖𝑎 ⋯ 𝑐𝑁𝑖𝑎],                                                               (6)  
+𝐒𝐠 = 𝐌𝐱𝐚 < 𝑇ℎ𝑟1,      𝐺𝑔 =  𝐌𝐱𝐚 ≥  𝑇ℎ𝑟1,                                                 (7) 
+ 𝐌𝐒𝐠 = 𝐌𝐱 (𝑺𝒈, 𝑺𝒈),    𝑴𝑮𝒈 = 𝐌𝐱 (𝑮𝒈, 𝑮𝒈),                                                (8) 
+3) Among the "suspects", we look for and group together the ones that are similar, 
+using the threshold Thr2=0.75. To do this, we go through the 𝑴𝒔𝒈  matrix, 
+comparing the first suspect beat with the rest. There is a similarity if their 
+intercorrelation is greater than or equal to Thr2. When we get a sub -group, we 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+calculate its quality score using the probability function at equation 9a. Then, we 
+update the “suspect” list by deleting the beats belonging to the previously found 
+subgroup. We repeat the process until the list is empty. If a “suspect” does not belong 
+to a group, it is counted as noise. Their iScore is adjusted by the function in equation 
+9b. Once the proc ess is complete, we average the detected events (sub -
+groups/noises) scores and calculate the score of each group. 
+𝑆𝑐𝑜𝑟𝑒𝑒𝑣(𝑛𝑒𝑣) =  𝐦𝐞𝐚𝐧(𝐌𝐒𝐠(𝒊𝒈(1), 𝒊𝒈)) × {𝑎𝑔𝑒−𝑏𝑔𝑛𝑔 − 𝑐𝑔 𝑓𝑜𝑟 𝑔𝑟𝑜𝑢𝑝𝑠     (𝑎)
+𝑎𝑛𝑒−𝑏𝑛𝑛𝑛 − 𝑐𝑛 𝑓𝑜𝑟 𝑁𝑜𝑖𝑠𝑒𝑠        (𝑏)        (9) 
+𝑆𝑐𝑜𝑟𝑒𝑆𝑔 =  𝐦𝐞𝐚𝐧(S𝑐𝑜𝑟𝑒𝑒𝑣), 𝑆𝑐𝑜𝑟𝑒𝐺𝑔 =  𝐦𝐞𝐚𝐧(𝐦𝐞𝐚𝐧(𝐌𝐆𝐠))                       (10) 
+With 𝑛𝑒𝑣, the order of the encountered event, 𝐼𝑔, the beats index of the encountered event 
+(subgroup/noise), 𝑎𝑔, 𝑏𝑔, 𝑐𝑔, 𝑎𝑛, 𝑏𝑛, 𝑎𝑛𝑑 𝑐𝑛 are constants; 𝑛𝑔, and 𝑛𝑛 represent the sub -group 
+and noise counter, respectively. 
+4) The final step is to calculate aScore:  
+𝑎𝑆𝑐𝑜𝑟𝑒 =
+𝑆𝑐𝑜𝑟𝑒𝑠𝑔 +  𝑆𝑐𝑜𝑟𝑒𝐺𝑔
+2 ,                                                               (11) 
+The probability functions used here have been developed empirically. We based our 
+calculations on the fact that a 10 s ECG signal of good quality contains at most two (2) groups 
+or one (1) noise. So as the number of groups/noise increases, the quality score should decrease. 
+We chose the following coefficients: 𝑎𝑔 =  1.7, 𝑏𝑔 =  0.52, 𝑎𝑛𝑑 𝑐𝑔 = 0.005 ; 𝑎𝑛 = 1.6, 𝑏𝑛 =
+0.38, 𝑎𝑛𝑑 𝑐𝑛 = 0.01. 
+To classify the signal with aScore, we used the threshold L1 and L3. The algorithm is optimised 
+to determine the best combination of thresholds L1, L2, and L3. The figure 5 shows an example 
+of the calculation of the aScore. Initially, the iScore is 0.73 because the beats are not all similar. 
+Adjustment of the score (aSore) reveals that these beats belong to a pathology: the aScore = 
+0.96.  
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+ 
+Fig. 5 Illustration of Algorithm. Top: Beat’ Average Correlation Algorithm; Bottom: Beat’ Similarity Check 
+Algorithm. 
+ 
+3 Results and Discussion 
+3.1 Performance criteria 
+For a binary classification problem whose aim is to discriminate noisy segments (class 1) from 
+noiseless segments (class 0). Four classification results are possible: 
+- true positive: correct prediction of the positive class (noisy segment correctly classified) 
+- true Negative: correct prediction of the negative class (noiseless segment correctly classified) 
+- False positive : incorrect prediction of the positive class (a noisy segment classified as 
+noiseless) 
+- False Negative: incorrect prediction of the negative class (noiseless segment classified as 
+having noise) 
+From these four outputs, we define the overall accuracy (Acc), the specificity (Spe), and the 
+sensitivity (Se): 
+𝐴𝑐𝑐 = 𝑇𝑃 +  𝑇𝑁
+𝑇𝑃 +  𝑇𝑁 + 𝐹𝑃 + 𝐹𝑁    (12), 𝑆𝑝𝑒 = 𝑇𝑁
+𝑇𝑁 + 𝐹𝑃     (13),
+𝑆𝑒 = 𝑇𝑃
+𝑇𝑃 + 𝐹𝑁       (14) 
+0.980.330.930.960.990.350.930.960.990.340.930.971.00
+0.960.240.950.990.960.260.951.000.970.260.951.000.97
+---------------------------------------
+---------------------------------------
+0.371.000.300.180.350.990.310.180.291.000.310.240.33
+1.000.370.950.950.990.390.950.940.990.390.950.960.98
+ 
+ 
+iScore = 0.73
+0.830.450.810.790.830.460.810.780.820.460.800.810.82
+10.380.950.940.990.400.940.940.990.400.950.960.99𝐌𝐱𝐚 = 𝐌𝐱 𝐢𝐚,  
+Good = 1, 2, 3 5 6 7 9 10 11 13 Suspects = 4, 8, 12
+𝑴 𝑠𝑢𝑠𝑝𝑒𝑐 𝑠 1 , 𝑠𝑢𝑠𝑝𝑒𝑐 𝑠 0.980.971
+𝒂𝑺𝒄𝒐𝒓𝒆 = (𝑆𝑐𝑜𝑟𝑒𝐺𝑔 + 𝑆𝑐𝑜𝑟𝑒𝑆𝑔) 2
+= (0,96 +  0,97) 2
+=  0,96
+𝐌𝐱
+(13 13)
+Detected 
+beats
+13
+𝐆𝐱
+(1 13)
+iScore = 𝒎𝒆𝒂𝒏 𝑮 = 0.73
+𝒊𝒂=13
+1
+2
+intercorrelation
+QRS 
+detection
+and Beats 
+extraction
+mean
+3
+1 Principal 
+Beat
+2 Comparisons 
+with Thr1 
+3 Finding 
+Clusters: 
+Compare 
+with Thr2 
+≥ Thr2
+4, 8, and 12 belong to a sub-group
+Cluster score:
+𝑆𝑐𝑜𝑟𝑒𝑆𝑔 = (1 + 0,97 + 0,98)
+3 × 𝑎𝑔𝑒−𝑏𝑔 − 𝑐𝑔
+Good group score:
+𝑆𝑐𝑜𝑟𝑒𝐺𝑔 =   𝐌𝐱 𝑖,  
+𝑁 × 𝑁
+ 𝑖
+4 Final score 
+Beat avg. cor r 
+algorithm
+Beat’ Similarity Check 
+algorithm
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+For a problem with three or more classes, each class is considered alternatively positive or 
+negative, as shown in Table 1. The specificity or sensitivity of each class is calculated according 
+to equations 13 and 14.  
+Table 1 Confusion matrix for three-class classification. 
+  Predicted Class 
+  Class 0 Class 0.5 Class 1 
+True Class Class 0 TP 0 FP 0.5 
+FN 0 
+FP 1 
+FN 0 
+Class 0.5 FN 0.5 
+FP 0 TP 0.5 FP 1 
+FN 0.5 
+Class 1 FN 1 
+FP 0 
+FN 0.5 
+FP 1 TP 1 
+ 
+3.2 Thresholds Selection 
+This section reports on the selection of L1, L2, and L3. To set L2, we calculated the aScore of 
+diagnostic quality signals from three databases. The Figure 6 presents the result: the aScore 
+distributions for (a) PTB -XL, (b) AFdb, and ( c) wearDB2. The histograms reveal that for a 
+resting ECG (PTB -XL), an ambulatory ECG (AFdb) and a wearable ECG (wearDB2), the 
+aScore is highly distributed in the intervals 0.95~1, 0.9~1 and 0.85~1, respectively. Eighty per 
+cent of the data in each database  falls within these intervals. We derive an upper L2 threshold 
+of 0.95, 0.9 and 0.85 for resting ECG, ambulatory ECG and wearable ECG, respectively.  We 
+chose 0.9 as the L2 threshold for our algorithm. 
+ 
+Fig. 6 Distribution of aScore for PTB-XL (a), AFdb (b), et wearDb2 (c). 
+We optimised the L1 and L3 thresholds to obtain a balanced performance between specificity 
+and sensitivity. We used the average of these two performance indices: mAcc = (Sen + Spe)/2. 
+The possible values for thresholds L1 and L3 were [0.3, 0.325, 0.35, 0.375, 0.4] and [0.4, 0.425, 
+0.45, 0.475], respectively, making 20 combinations. For each combination, we evaluated the 
+method on DB1 (binary classificatio n). Fig. 7 shows the results. We can notice that the 
+performance decrease as the value of L3 increase regardless of L1 values. In particular, the 
+highest mAcc is observed when L3=0.4 and L1 =0.35. The values 0.35 and 0.4 are retained for 
+L1 and L3, respectively. 
+(a) 
+ (b) 
+ (c) 
+aScore 
+ aScore 
+ aScore 
+Density 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+ 
+Fig. 7 Performance of different combination of L1 an L3 values assessed on DB1. 
+ 
+3.3 Classification Results 
+ 
+In this study, we performed all the experiments with MATLAB 2022a on a PC equipped with 
+an Intel® Pentium 2.16 GHz processor and 4 GB RAM. 
+Fig. 8 shows the results of the three-class classification for (a) Brno and (b) weaDB1. Here the 
+target classes 1, 0.5 and 0 correspond to "Unacceptable", "HR", and "Diagnostic" quality, 
+respectively. Globally, we have an Acc of 84.17% for Brno, and an Acc of 77.67% for weaDB1. 
+Particularly, we can observe that the two extreme classes are relatively well identified: for Brno, 
+Se = 99.6% and 99.9%, for  classes '0' and '1'; for weaDB1 , Se = 74% and 96%, for classes '0' 
+and '1'. The sensitivity for the intermediate class '0.5' is 53% and 66%, respectively, for Brno 
+and weaDB1, which means that this class of signals is difficult to handle using a simple 
+threshold. On the other hand, our method achieves a specificity of 70.8% and 74.0%, 
+respectively, for Brno and weaDB1, for the "D iagnostic" class (without any unacceptable 
+signals being falsely detected).  
+Fig. 9  shows the results of the two -class classification. Target class 1 corresponds to 
+"unacceptable" signals, while target class 0 corresponds to "acceptable" signals (diagnostic and 
+HR). We have Acc=96.68%, Se= 97.72%, and Sp  = 96.23% for DB1; Acc = 98%, Sen = 
+94.42%, and Sp = 99.9% for Brno; and for weaDB1 Acc = 96%, Se = 92.31%, and Sp = 98%. 
+Overall, the proposed method achieves high  accuracy and specificity, meaning that our 
+algorithm can identify a good signal with high confidence.  
+96
+96.2
+96.4
+96.6
+96.8
+97
+97.2
+0 . 3 0 . 3 2 5 0 . 3 5 0 . 3 7 5 0 . 4
+mAcc
+L1 VALUES
+L 3  V A L U E S 0.4 0.425 0.45 0.475
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+ 
+Fig. 8 Three-class classification result for (a) Brno, and (b) weaDB1 
+ 
+ 
+Fig. 9 Two-class Confusion matrix result for a) DB1, b) Brno, and c) weaDB1. 
+3.4 Time Cost Evaluation Results 
+Wearable sensors require low-complexity algorithms that can operate in real-time or near real-
+time. We evaluated the time cost of our algorithms on the three databases. The results are shown 
+in Table 2. For DB1, Brno and weaDB1, we have a total computation time of 125.64 s, 42.65 s 
+and 1.72 s, an average time of (0.0177 ± 0.009) s, (0.0142 ± 0.01) s and (0.022 ± 0.01) s, 
+respectively. Overall, the highest maximum time is  less than 1 s (0.061 s) and the highest 
+minimum time is less than 2 ms (1.3 ms). As a result, latency ranges from 0.08 to 61 ms, with 
+an average of 18 ms, which is acceptable for a telemedicine application. 
+Table 2 evaluation time of our method on the 3 Datasets. 
+ DB1 Brno WeaDB1 
+Total Numbers signal 7113 3000 300 
+Total time (sec) 125.64 42.65 1.72 
+Mean+SD time (sec) 0.0177 ± 0.009 0.0142 ± 0.01 0.022 ± 0.01 
+Max time (sec) 0.061 0.045 0.05 
+
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+Min time 8E-5 0.0012 0.0013 
+3.5 Performance Comparison 
+To compare the proposed framework, we  reproduced five methods: (1) QRS detectors-based 
+features and template matching  [18], (2) the higher order statistics (HOS) features and QRS 
+detectors-based features followed by support vector machine (SVM) classifiers [11], (3) HOS 
+features, QRS detectors-based features, and nonlinear features feed to SVM classifier [20], (4) 
+CNN with raw ECG sample as input [22], (5) LSTM with HOS features, non linear features, 
+and frequency domain -based features as inputs [19]. For proper comparison, we 
+trained/optimised each of these methods on 80% of DB1. We used the full set of DB1, Brno, 
+and weaDB1 to evaluate the performance and generalisability of each algorithm. Table 3 shows 
+the results. On average, Orphanidou method achieve the highest specificity (99.7%±0.40) with 
+an accuracy of 79.41% ±6.94. The methods of Liu et al., and Fu et al., also show comparably 
+high specificity: 99.36±0.48 and 97.19±2.93, respectively. However, they have low sensitivities 
+on data not used during training: for Liu, 80.83% on Brno and 81.51% on weaDB1; for Fu, 
+63.45% and 69.05% o n Brno and weaDB1, respectivel y. Compared to other methods, our 
+method has the highest sensitivity (94.59%±1.63) and accuracy (97.1%±0.7), with a specificity 
+of 98.38%±1.  While the mean indicates the central tendency, the standard deviation (SD) 
+indicates the degree of dispersion. It c an be used here as a measure of generalisability, given 
+that a low SD means that the performances obtained on different data are very close. 
+Accordingly, the results demonstrate that the proposed method has high generalisability, 
+outperforming the simple heuristic rule, machine learning, and deep learning methods. 
+ 
+Table 3 Performance comparison with other methods. 
+Method Evaluation Datasets Performance 
+Sp (%) Se (%) Acc (%) 
+Orphanidou et al. [18] Set of Rules + 
+average template 
+matching 
+DB1 100 47.7 80.77 
+Brno 100 74.3 88.47 
+WeaDB1 99.1 51.83 69 
+Avg ± SD 99.70 ± 0.40 57.94 ± 10.90 79.41 ± 6.94 
+Behar et al. [11] SVM + features DB1  97.32  95.07  96.92 
+Brno  66.54  25.00  66.53 
+WeaDB1  68.15  87.50  68.67 
+Avg ± SD 77.34 ± 13.32 69.2±29.46 77.37±13.03 
+Liu et al. [20] SVM + features DB1 98.63 95.96 98.13 
+Brno 100 80.83 92.1 
+WeaDB1 99.44 81.51 92.28 
+Avg ± SD 99.36 ± 0.48 86.10 ± 6.57 94.17 ± 2.64 
+Zhou et al. [22] CNN + raw ECG DB1 98.97 98.58 99.25 
+Brno 94.76 97.1 96.1 
+WeaDB1 73.32 60 72 
+Avg ± SD 89.02 ± 10.46 85.23 ± 16.82 89.12 ± 11.41 
+Fu et al. [19] LSTM + features DB1 97.97 96.77 96.69 
+Brno 100 63.45 80.8 
+WeaDB1 93.6 69.05 83.22 
+Avg ± SD 97.19 ± 2.93 76.42 ± 13.56 86.90 ± 6.52 
+proposed Set of Rules + 
+adjusting 
+template 
+matching 
+DB1 97.24 97.03 97.17 
+Brno 99.95 94.42 98 
+WeaDB1 97.96 92.31 96 
+Avg ± SD 98.38 ±1 94.59 ± 1.63 97.1 ± 0.7 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+ 
+ 
+4 Conclusion 
+ 
+This paper introduced a novel morphological -based algorithm to assess the quality of 
+Electrocardiogram signal acquired in unsupervised conditions. The method uses simple 
+feasibility conditions before checking the degree of consistency between beats. The ma jor 
+strength of our technique is that it adapts the quality index according to the events detected 
+when the detected QRS complexes are not all similar, making it applicable to a wide variety of 
+signals. The results showed that our method provides good disc rimination and remains robust 
+when applied to different ECG recordings (type of arrhythmia and ECG equipment): specificity 
+of 98.06%, sensitivity of 94.82% and accuracy of 96.89%. The proposed method outperformed 
+the simple heuristic rule methods, machine learning methods, and deep learning methods. 
+Additionally, the algorithm requires only 18 milliseconds to run. It can therefore be integrated 
+into a Holter system, a portable ECG or a smartphone application for automated and efficient 
+detection of noisy electrocardiograms. 
+Funding Statement 
+This research did not receive any specific grant from funding agencies in the public, 
+commercial, or not-for-profit sectors. 
+ 
+ 
+ 
+References 
+ 
+[1] who. Cardiovascular diseases 2023. https://www.who.int/westernpacific/health-
+topics/cardiovascular-diseases (accessed February 12, 2023). 
+[2] who. The top 10 causes of death 2021. https://www.who.int/news-room/fact-
+sheets/detail/the-top-10-causes-of-death (accessed September 7, 2021). 
+[3] Silva I, Moody GB, Celi L. Improving the quality of ECGs collected using mobile 
+phones: The PhysioNet/Computing in Cardiology Challenge 2011. 2011 Comput. 
+Cardiol., 2011, p. 273–6. 
+[4] Chudáček V, Zach L, Kužílek J, Spilka J, Lhotská L. Simple scoring system for ECG 
+quality assessment on Android platform. 2011 Comput. Cardiol., 2011, p. 449–51. 
+[5] Hayn D, Jammerbund B, Schreier G. ECG quality assessment for patient empowerment 
+in mHealth applications. 2011 Comput. Cardiol., 2011, p. 353–6. 
+[6] Jekova I, Krasteva V, Dotsinsky I, Christov I, Abächerli R. Recognition of 
+diagnostically useful ECG recordings: Alert for corrupted or interchanged leads. 2011 
+Comput. Cardiol., 2011, p. 429–32. 
+[7] Langley P, Di Marco LY, King S, Duncan D, Di Maria C, Duan W, et al.. An algorithm 
+for assessment of quality of ECGs acquired via mobile telephones. 2011 Comput. 
+Cardiol., 2011, p. 281–4. 
+[8] Moody BE. Rule-based methods for ECG quality control. 2011 Comput. Cardiol., 2011, 
+p. 361–3. 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+[9] Xia H, Garcia GA, McBride JC, Sullivan A, De Bock T, Bains J, et al.. Computer 
+algorithms for evaluating the quality of ECGs in real time. 2011 Comput. Cardiol., 2011, 
+p. 369–72. 
+[10] Clifford GD, Behar J, Li Q, Rezek I. Signal quality indices and data fusion for 
+determining clinical acceptability of electrocardiograms. Physiol Meas 2012;33:1419–
+33. https://doi.org/10.1088/0967-3334/33/9/1419. 
+[11] Behar J, Oster J, Li Q, Clifford GD. ECG signal quality during arrhythmia and its 
+application to false alarm reduction. IEEE Trans Biomed Eng 2013;60:1660–6. 
+https://doi.org/10.1109/TBME.2013.2240452. 
+[12] Liu F, Liu C, Zhao L, Jiang X, Zhang Z, Li J, et al.. Dynamic ECG Signal Quality 
+Evaluation Based on the Generalized bSQI Index. IEEE Access 2018;6:41892–902. 
+https://doi.org/10.1109/ACCESS.2018.2860056. 
+[13] Xie J, Peng L, Wei L, Gong Y, Zuo F, Wang J, et al.. A signal quality assessment-based 
+ECG waveform delineation method used for wearable monitoring systems. Med Biol 
+Eng Comput 2021;59:2073–84. https://doi.org/10.1007/s11517-021-02425-8. 
+[14] Shahriari Y, Fidler R, Pelter MM, Bai Y, Villaroman A, Hu X. Electrocardiogram Signal 
+Quality Assessment Based on Structural Image Similarity Metric. IEEE Trans Biomed 
+Eng 2018;65:745–53. https://doi.org/10.1109/TBME.2017.2717876. 
+[15] Satija U, Ramkumar B, Manikandan MS. Automated ECG Noise Detection and 
+Classification System for Unsupervised Healthcare Monitoring. IEEE J Biomed Health 
+Inform 2018;22:722–32. https://doi.org/10.1109/JBHI.2017.2686436. 
+[16] Smital L, Haider CR, Vitek M, Leinveber P, Jurak P, Nemcova A, et al.. Real-Time 
+Quality Assessment of Long-Term ECG Signals Recorded by Wearables in Free-Living 
+Conditions. IEEE Trans Biomed Eng 2020;67:2721–34. 
+https://doi.org/10.1109/TBME.2020.2969719. 
+[17] John A, Cardiff B, John D. A Generalized Signal Quality Estimation Method for IoT 
+Sensors. 2020 IEEE Int. Symp. Circuits Syst. ISCAS, 2020, p. 1–5. 
+https://doi.org/10.1109/ISCAS45731.2020.9180546. 
+[18] Orphanidou C, Bonnici T, Charlton P, Clifton D, Vallance D, Tarassenko L. Signal-
+quality indices for the electrocardiogram and photoplethysmogram: derivation and 
+applications to wireless monitoring. IEEE J Biomed Health Inform 2015;19:832–8. 
+https://doi.org/10.1109/JBHI.2014.2338351. 
+[19] Fu F, Xiang W, An Y, Liu B, Chen X, Zhu S, et al.. Comparison of Machine Learning 
+Algorithms for the Quality Assessment of Wearable ECG Signals Via Lenovo H3 
+Devices. J Med Biol Eng 2021;41:231–40. https://doi.org/10.1007/s40846-020-00588-7. 
+[20] Liu C, Zhang X, Zhao L, Liu F, Chen X, Yao Y, et al.. Signal Quality Assessment and 
+Lightweight QRS Detection for Wearable ECG SmartVest System. IEEE Internet Things 
+J 2019;6:1363–74. https://doi.org/10.1109/JIOT.2018.2844090. 
+[21] Zhang Y, Wei S, Di Maria C, Liu C. Using Lempel-Ziv Complexity to Assess ECG 
+Signal Quality. J Med Biol Eng 2016;36:625–34. https://doi.org/10.1007/s40846-016-
+0165-5. 
+[22] Zhou X, Zhu X, Nakamura K, Mahito N. ECG Quality Assessment Using 1D-
+Convolutional Neural Network. 2018 14th IEEE Int. Conf. Signal Process. ICSP, 2018, 
+p. 780–4. https://doi.org/10.1109/ICSP.2018.8652479. 
+[23] Zhou X, Zhu X, Nakamura K, Noro M. Electrocardiogram Quality Assessment with a 
+Generalized Deep Learning Model Assisted by Conditional Generative Adversarial 
+Networks. Life Basel Switz 2021;11:1013. https://doi.org/10.3390/life11101013. 
+This the preprint version of the paper. The published version is freely available at https://doi.org/10.1016/j.imu.2023.101375 
+Published by Elsevier Ltd. Open access article under the CC BY-NC-ND license. 
+ 
+ 
+[24] Liu G, Han X, Tian L, Zhou W, Liu H. ECG quality assessment based on hand-crafted 
+statistics and deep-learned S-transform spectrogram features. Comput Methods 
+Programs Biomed 2021;208:106269. https://doi.org/10.1016/j.cmpb.2021.106269. 
+[25] Liu F, Xia S, Wei S, Chen L, Ren Y, Ren X, et al.. Wearable Electrocardiogram Quality 
+Assessment Using Wavelet Scattering and LSTM. Front Physiol 2022;13:905447. 
+https://doi.org/10.3389/fphys.2022.905447. 
+[26] Saadatnejad S, Oveisi M, Hashemi M. LSTM-Based ECG Classification for Continuous 
+Monitoring on Personal Wearable Devices. IEEE J Biomed Health Inform 2020;24:515–
+23. https://doi.org/10.1109/JBHI.2019.2911367. 
+[27] Hong S, Zhou Y, Shang J, Xiao C, Sun J. Opportunities and challenges of deep learning 
+methods for electrocardiogram data: A systematic review. Comput Biol Med 
+2020;122:103801. https://doi.org/10.1016/j.compbiomed.2020.103801. 
+[28] Parvaneh S, Rubin J. Electrocardiogram Monitoring and Interpretation: From Traditional 
+Machine Learning to Deep Learning, and Their Combination. 2018 Comput. Cardiol. 
+Conf. CinC, vol. 45, 2018, p. 1–4. https://doi.org/10.22489/CinC.2018.144. 
+[29] Clifford G, Liu C, Moody B, Lehman L, Silva I, Li Q, et al.. AF Classification from a 
+Short Single Lead ECG Recording: the Physionet Computing in Cardiology Challenge 
+2017, 2017. https://doi.org/10.22489/CinC.2017.065-469. 
+[30] Improving the Quality of ECGs Collected using Mobile Phones: The 
+PhysioNet/Computing in Cardiology Challenge 2011 v1.0.0 n.d. 
+https://physionet.org/content/challenge-2011/1.0.0/ (accessed September 30, 2022). 
+[31] Moody GB, Mark RG. MIT-BIH Atrial Fibrillation Database 1992. 
+https://doi.org/10.13026/C2MW2D. 
+[32] Wagner P, Strodthoff N, Bousseljot R-D, Kreiseler D, Lunze FI, Samek W, et al.. PTB-
+XL, a large publicly available electrocardiography dataset. Sci Data 2020;7:154. 
+https://doi.org/10.1038/s41597-020-0495-6. 
+[33] Wagner, Patrick, Strodthoff, Nils, Bousseljot, Ralf-Dieter, Samek, Wojciech, Schaeffter, 
+Tobias. PTB-XL, a large publicly available electrocardiography dataset n.d. 
+https://doi.org/10.13026/ZX4K-TE85. 
+[34] Nemcova, Andrea, Smisek, Radovan, Opravilová, Kamila, Vitek, Martin, Smital, Lukas, 
+Maršánová, Lucie. Brno University of Technology ECG Quality Database (BUT QDB) 
+2020. https://doi.org/10.13026/KAH4-0W24. 
+[35] Khamis H, Weiss R, Xie Y, Chang C-W, Lovell NH, Redmond SJ. TELE ECG 
+Database: 250 telehealth ECG records (collected using dry metal electrodes) with 
+annotated QRS and artifact masks, and MATLAB code for the UNSW artifact detection 
+and UNSW QRS detection algorithms 2016. https://doi.org/10.7910/DVN/QTG0EP. 
+[36] Shen Q, Gao H, Li Y, Sun Q, Chen M, Li J, et al.. An Open-Access Arrhythmia 
+Database of Wearable Electrocardiogram. J Med Biol Eng 2020;40:564–74. 
+https://doi.org/10.1007/s40846-020-00554-3. 
+[37] Nezamabadi K, Sardaripour N, Haghi B, Forouzanfar M. Unsupervised ECG Analysis: 
+A Review. IEEE Rev Biomed Eng 2023;16:208–24. 
+https://doi.org/10.1109/RBME.2022.3154893. 
+ 

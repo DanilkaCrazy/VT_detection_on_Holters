@@ -1,0 +1,14 @@
+# Generated data / large binaries (reproduce with scripts in research/)
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+catboost_info/
+research/pretrained/*.pt
+research/unified_vt_corpus.jsonl
+research/**/pseudo_windows.jsonl
+research/**/approved_windows.jsonl

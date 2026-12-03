@@ -1,0 +1,33 @@
+{
+  "tau": 0.08,
+  "train": 797,
+  "val": 46,
+  "test": 60,
+  "records": [
+    {
+      "record_id": "210",
+      "truth": 2,
+      "hits": 1
+    },
+    {
+      "record_id": "221",
+      "truth": 2,
+      "hits": 1
+    },
+    {
+      "record_id": "605",
+      "truth": 1,
+      "hits": 1
+    },
+    {
+      "record_id": "612",
+      "truth": 1,
+      "hits": 0
+    },
+    {
+      "record_id": "x_233",
+      "truth": 2,
+      "hits": 2
+    }
+  ]
+}

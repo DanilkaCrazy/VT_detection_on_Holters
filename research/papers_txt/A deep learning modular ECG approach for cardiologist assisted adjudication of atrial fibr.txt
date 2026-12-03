@@ -1,0 +1,917 @@
+A deep learning modular ECG approach for cardiologist
+assisted adjudication of atrial ﬁbrillation and atrial
+ﬂutter episodes
+Quentin Fleury, MSc, 1,4 Rémi Dubois, PhD, 1 Sylvain Christophle-Boulard, MSc, 4
+Fabrice Extramiana, MD, PhD, 2,3 Pierre Maison-Blanche, MD 2
+From the 1IHU Liryc, Université de Bordeaux, Bordeaux, France, 2Cardiology Department, Bichat Hospital,
+Paris, France, 3Université Paris Cité, Paris, France, and 4Microport CRM, Clamart, France.
+BACKGROUND Detection of atrial tachyarrhythmias (ATA) on long-
+term electrocardiogram (ECG) recordings is a prerequisite to reduce
+ATA-related adverse events. However, the burden of editing massive
+ECG data is not sustainable. Deep learning (DL) algorithms provide
+improved performances on resting ECG databases. However, results
+on long-term Holter recordings are scarce.
+OBJECTIVE We aimed to build and evaluate a DL modular software
+using ECG features well known to cardiologists with a user interface
+that allows cardiologists to adjudicate the results and drive a sec-
+ond DL analysis.
+METHODS Using a large (n 5 187 recordings, 249,419 one-minute
+samples), beat-to-beat annotated, two-lead Holter database, we
+built a DL algorithm with a modular structure mimicking expert
+physician ECG interpretation to classify atrial rhythms. The DL
+network includes 3 modules (cardiac rhythm regularity, electrical
+atrial waveform, and raw voltage by time data) followed by a deci-
+sion network and a long-term weighting factor. The algorithm was
+validated on an external database.
+RESULTS F1 scores of our classi ﬁer were 99% for ATA detection,
+95% for atrial ﬁbrillation, and 90% for atrial ﬂutter. Using the
+external Massachusetts Institute of Technology database, the clas-
+siﬁer obtains an F1-score of 97% for the normal sinus rhythm class
+and 96% for the ATA class. Residual errors could be corrected by
+manual deactivation of 1 module in 7 of 15 of the recordings,
+with an accuracy , 90%.
+CONCLUSION A DL modular software using ECG features well
+known to cardiologists provided an excellent overall performance.
+Clinically signiﬁcant residual errors were most often related to the
+classiﬁcation of the atrial arrhythmia type ( ﬁbrillation vs ﬂutter).
+The modular structure of the algorithm helped to edit and correct
+the artiﬁcial intelligence–based ﬁrst-pass analysis and will provide
+a basis for explainability.
+KEYWORDS Electrocardiology; Deep learning; Long-term ECG; Atrial
+ﬁbrillation; Atrial ﬂutter
+(Heart Rhythm O 2 2024;5:862–872) © 2024 Heart Rhythm Society.
+Published by Elsevier Inc. This is an open access article under the CC
+BY-NC-ND license ( http://creativecommons.org/licenses/by-nc-
+nd/4.0/).
+Introduction
+Atrial Fibrillation (A ﬁb) is the most common arrhythmia,
+affecting 2% to 4% of the population. 1,2 Because of popula-
+tion aging and increase in obesity, A ﬁb prevalence is esti-
+mated to increase sharply in the next decade. In addition to
+disabling symptoms, A ﬁb is associated with the occurrence
+of stroke, heart failure, cognitive decline, and increased mor-
+tality.3 Stroke prevention with oral anticoagulant treatment
+and improved ef ﬁcacy of rhythm control strategies have
+decreased the odds for thromboembolic events and mortality
+in case of A ﬁb-related heart failure. 4 The implementation of
+early appropriate treatment requires timely accurate
+diagnosis of A ﬁb and other atrial tachyarrhythmias (ATA),
+atrial tachycardia (AT), and atrial ﬂutter (Aﬂ).
+Diagnosis of ATA is typically made in daily clinical prac-
+tice by standard 12-lead electrocardiogram (ECG) recordings
+and ambulatory 24- to 48-hour Holter monitoring. These
+methods are appropriate in case of permanent ATA but
+may lead to underdiagnosis in case of intermittent ATA. Pa-
+tients with symptoms have an increased likelihood of detect-
+ing an ATA. However, there is a well-known poor correlation
+between symptoms and ATA episodes, because a signi ﬁcant
+percentage of Aﬁb episodes are clinically silent; up to 50% in
+symptomatic paroxysmal A ﬁb patients 5,6 and up to 10% in
+asymptomatic patients without history of A ﬁb included in
+the ASSERT study. 7 In addition, undiagnosed intermittent
+and asymptomatic ATA episodes are associated with an
+increased risk of stroke. 7 Accordingly, such subclinical
+Aﬁb could represent a missed opportunity for the prevention
+Address reprint requests and correspondence: Quentin Fleury, MSc,
+Bordeaux University Foundation, IHU Liryc, France. E-mail address:
+quentin.ﬂeury@ihu-liryc.fr.
+2666-5018/© 2024 Heart Rhythm Society. Published by Elsevier Inc. This is an open access article
+under the CC BY-NC-ND license ( http://creativecommons.org/licenses/by-nc-nd/4.0/).
+https://doi.org/10.1016/j.hroo.2024.09.007
+of Aﬁb-related morbidity. In addition, accumulated data from
+cohorts with long-term ECG recordings have built a strong
+case for the concept of an increased risk of A ﬁb complication
+(stroke but also heart failure) with increased A ﬁb burden (ie,
+the proportion of time with ATA). 8–10 Conversely, patients
+with a low ATA burden have low risk of thromboembolic
+complication and have a less favorable risk/bene ﬁt ratio
+with oral anticoagulant treatments. 11 The availability of
+long-term ECG monitoring techniques (external loop event
+recorders, 7 –30 days beat-to-beat recorders) 12 increases the
+likelihood to diagnose subclinical A ﬁb episodes and allows
+precise quanti ﬁcation of A ﬁb burden. However, editing by
+technicians and physicians of such massive ECG data is a
+challenge.
+Historically, physicians make A ﬁb and other ATA state-
+ments on the ECG by interpreting heart rate variability (reg-
+ularity, irregularity, speci ﬁc pattern) together with atrial
+activity pattern (including rate and morphology).13 However,
+integration of P-wave features is dif ﬁcult on long-term ECG
+recording because the P wave has a low amplitude and there-
+fore the atrial electrical signal is most often blurred in noise.
+Few studies have integrated the P-wave signal in A ﬁb detec-
+tion, and it does improve A ﬁb detection but marginally. 14
+Hence, most automatic software for long-term ECG
+recording is based on RR intervals time series, after running
+a cardiac beat detector and computation of RR interbeat
+intervals.13,15
+Recently, many publications using deep learning
+approaches (DL) on resting ECG have been implemented
+on large, annotated ECG data sets. These algorithms demon-
+strated their ability to process and analyze cardiac rhythms
+with accuracies higher than 90%.16,17 Although many reports
+are available about DL performances on resting ECG
+databases, results on long-term Holter recordings are scarcer,
+primarily because of the lack of annotated databases, because
+expert annotation is time consuming.
+We hypothesized that a DL classiﬁer for atrial arrhythmias
+based on a modular structure mimicking expert physician
+ECG interpretation would provide (1) an accurate atrial ar-
+rhythmias detection solution and (2) a fast and intuitive
+tool for physician editing.
+Therefore, we aimed to (1) build a DL modular software
+using ECG features well known to cardiologists; (2) build a
+user interface that allows cardiologists to edit Holter DL out-
+puts in a way that is familiar to them; and (3) evaluate the
+ﬁrst-pass performance of the DL classi ﬁer as well as a
+second-pass performance after the physician ’s adjudication.
+Method
+Material
+Holter database
+Since January 2007, Holter recordings from patients referred
+to the Cardiac Arrhythmias Unit in Centre Medico Chirurgi-
+cal Ambroise Pare (Neuilly, France) have been included in a
+prospective Holter Data Base (H-DB). 18 Included patients
+underwent Holter ECG monitoring on physician prescription,
+usually to document the ECG at the time of symptoms. More
+recently, documentation of silent atrial arrhythmias was also
+a recruitment criterion.
+Digital Holter devices (Spiderview, Microport, Clamart,
+France) were 2-lead ECG recorders at 200 samples per sec-
+onds and with an amplitude resolution of 10 mV. We selected
+a set of 282 Holter recordings of good quality. The quality
+was considered good when the automated analysis performed
+by the Holter Editing System (SyneScope) lasted at least 59
+minutes for each hour of recording (ie, the total duration of
+discarded segments attributable to noise or artifacts is less
+than 1 min/h). Two categories of Holter recordings were
+selected from the H-DB, Holters with either paroxysmal or
+permanent (over the 24 hours) atrial arrhythmias, and Holters
+in sinus rhythm but with sporadic atrial of ventricular prema-
+ture beats. The frequent association within a single patient of
+Aﬁb with other arrhythmias was the rationale to include atrial
+ﬂutter episodes in this study. No other supraventricular
+tachycardia (atrioventricular nodal reentrant tachycardia,
+atrioventricular reentrant tachycardia, AT) were included in
+the H-DB.
+All recordings in the H-DB were de-identi ﬁed, all demo-
+graphic and clinical information being removed. The infor-
+mation used in this study was only the voltage-by-time raw
+digital data from the 2 ECG leads. The Holter database is
+compliant with European privacy regulatory requirements.
+Expert annotation
+Holter recordings were manually annotated on a beat-to-beat
+basis by a certiﬁed cardiologist, using the usual Holter editing
+tools (Dr P. M.-B.). Brie ﬂy, beat-to-beat editing was built on
+visual inspection of heart rate trends, template morphologies
+(normal and abnormal), long and short R-R intervals, and R-
+R interval ratios, supraventricular and ventricular arrhyth-
+mias (isolated extrasystoles, couplets, runs, and sustained
+KEY FINDINGS
+- We aimed to build and evaluate a deep learning (DL)
+modular software using ECG features well known to
+cardiologists to classify abnormal atrial rhythms,
+including both paroxysmal and sustained episodes of
+atrial ﬁbrillation (AFib) and atrial ﬂutter (Aﬂ) with a
+user interface that allows cardiologists to adjudicate
+the results and drive a second DL analysis.
+- The software provided an excellent overall performance
+(F1 scores of our classi ﬁer were 95% for A ﬁb and 90%
+for Aﬂ, respectively), and signi ﬁcant residual errors
+were most often related to the classi ﬁcation of the
+atrial arrhythmia type (atrial ﬁbrillation vs atrial
+ﬂutter).
+- The modular structure of the algorithm helped to edit
+and correct the AI-based ﬁrst-pass analysis and provide
+a basis for explainability.
+Fleury et al An Interactive Modular ECG Approach for Deep Learning of Atrial Tachyarrhythmias 863
+cardiac arrhythmias, by rate and by length). When a cardiac
+beat or an arrhythmia episode was misclassi ﬁed by the sys-
+tem, it was manually relabeled. Over and under detections
+were also corrected using beat insertion or deletion tools.
+ATAs were deﬁned as any arrhythmic episode with supra-
+ventricular beats and absence of P waves of sinus origin.
+First, onset and offset of each atrial arrhythmia episode
+were visually identi ﬁed using heart rate trends, full disclo-
+sure, and paging mode. Then, using electronic calipers, the
+speciﬁc onset and the offset were selected, and the Holter sys-
+tem automatically created a corresponding “time-period” of
+atrial arrhythmia. The duration of the episode was also calcu-
+lated by the system between the onset and the offset times.
+MIT-BIH atrial ﬁbrillation database
+To evaluate the performance of the proposed method on a
+publicly available database, and under regular noise condi-
+tion, results of the MIT-Beth Israel Hospital (BIH) Atrial
+Fibrillation Database are also reported in this study. 19,20 It
+includes 23 ECG recordings lasting 10 hours sampled at
+250 Hz with 10 mV resolution with manually reviewed beat
+annotations. The database was primarily developed to sup-
+port research in the ﬁeld of cardiac arrhythmia detection
+and analysis and is a collaborative effort between the Massa-
+chusetts Institute of Technology (MIT) and the Beth Israel
+Hospital (BIH).
+Data sets de ﬁnition and recording segmentation
+The H-DB was randomly divided into 2 subsets: the ﬁrst for
+algorithm training and the second for further testing. The
+training data set consisted of 96 Holter recordings with 3 sub-
+categories according to the presence of A ﬁb, Aﬂ, or normal
+sinus rhythm (NSR) episodes. Up to 93 recordings lasted
+more than 1200 minutes, and the shortest duration was 598
+minutes. This dataset included 12 patients with permanent
+Aﬁb and 16 with permanent Aﬂ. The testing dataset consisted
+of 186 Holter recordings, with up to 168 recordings longer
+than 1200 minutes and a minimum recording duration of
+177 minutes. This dataset included 51 patients with perma-
+nent A ﬁb and 22 with permanent atrial ﬂutter. The
+MIT-BIH Atrial Fibrillation database was also used as a
+testing dataset. The DB characteristics are summarized in
+Figure 1. First, all recordings were truncated into consecutive
+1-minute segments. Then windows with less than 20 valid
+cardiac beats labels were removed. Figure 1 shows that the
+testing set of the H-DB includes a total of valid 249,419
+one-minute windows, 75,016 in A ﬁb, 41,398 in A ﬂ, and
+133,011 in NSR, respectively.
+The MIT-DB was used as an external testing set.
+Global structure of the DL classi ﬁer
+As illustrated in Figure 2, the overall classiﬁer was based on 3
+consecutive processing steps. The ﬁrst stage combined 3
+separate expert neural networks, each network focusing on
+a given ECG pattern typical of atrial arrhythmias, (1) the
+raw ECG voltage by time data, (2) presence or absence of
+P-wave morphology, and (3) R-R interval statistics, and
+each network trained to recognize either NSR, A ﬁb, or A ﬂ
+episodes. Of note, the network applied to R-R intervals was
+lead independent, whereas the 2 others were lead dependent.
+The output from each network is a probability score ranging
+from 0 to 1, indicating the likelihood of belonging to a spe-
+ciﬁc arrhythmia class, resulting in a 10-probability vector
+per minute of recording with 5 individual probabilities and
+2 classi ﬁcation tasks (NSR vs A ﬁb, and NSR vs A ﬂ). The
+second stage involves a decision neural network that com-
+bines these 10 probability scores and takes a decision from
+it to classify the minute of recording under 1 of the 3 cardiac
+rhythm categories (A ﬁb, A ﬂ, and NSR). The ﬁnal stage is
+essential for transitioning the truncated minute-by-minute de-
+cisions to the total duration of the recording. This is accom-
+plished through the application of a Hidden Markov Model
+Figure 1 Description of the Holter datasets. The Holter Database contains samples of 2 channel ambulatory recordings collected at the Cardiac Arrhythmia Unit
+(Neuilly Sur Seine, France) and samples of the MIT-BIH database. The cohort was divided into 2 groups for training and testing, respectively. The total amount of
+data was 110,697 one-minute windows and 249,419 one-minute windows for training and testing, respectively. The minutes were labeled as normal sinus rhythm
+(NSR), or atrial ﬁbrillation (Aﬁb) and atrial ﬂutter (Aﬂ) according to the expert annotation. Numbers in each dataset box indicate the total number of NSR, A ﬁb,
+and Aﬂ minutes.
+864 Heart Rhythm O 2, Vol 5, No 12, December 2024
+(HMM), which effectively models the temporal transitions
+between different states of cardiac rhythm.
+See Appendix A for further details about each panel of the
+classiﬁer.
+Statistical analysis
+The classi ﬁer’s performances were evaluated using the F1
+score during the learning process.21 The F1 score is a measure
+of predictive performance, often used in machine learning
+systems, particularly for evaluating medical performances.
+It is calculated as a tradeoff between positive predictive value
+and sensitivity, thus enabling us to assess a classi ﬁer’s ability
+to detect an event without erroneously classifying too many
+positive events. Strictly speaking, the F1 score is the har-
+monic mean of positive predictive value and sensitivity.
+However, its medical accuracy is reported here through 3
+metrics: accuracy, sensitivity, and speci ﬁcity, with 3 objec-
+tives: (1) Identifying the patients that show at least 1 episode
+of any ATA during the recording; (2) Determining the ATA
+burden (number of minutes spent in ATA) during the Holter
+recording; and (3) Classifying the ATA category (either A ﬁb
+or Aﬂ).
+At level 1, evaluation is made at the “patient level,”assert-
+ing that any patient with at least 1 minute of A ﬁbo rA ﬂ will
+belong to ATA. Based on comparison between the expert
+annotation and the investigated DL model outputs, sensitivity
+and speci ﬁcity were calculated (ratios including number of
+recordings tagged as ATA and numbers of recordings free
+of ATA). We considered the results according to patient clas-
+siﬁcation: a patient detected as ATA was a patient with at
+least 1 minute of ATA labeled by the classi ﬁer overlapping
+with 1 minute of expert ATA, and an NSR patient was a pa-
+tient for whom no minutes had been detected by the classi ﬁer
+as ATA.
+At level 2, the focus shifts to the accuracy of minute-by-
+minute detection by the classi ﬁer, comparing the respective
+labels from both the expert and the classi ﬁer. Accuracy is a
+metric for evaluating classi ﬁcation models, and it is calcu-
+lated by dividing the number of correct predictions by the to-
+tal number of predictions. Here, A ﬁb and A ﬂ labels are
+pooled again under a single ATA category; therefore, level
+2’s performance metric distinguishes between NSR and
+ATA classi ﬁcations. After the accuracy analysis, patients
+were sorted based on the accuracy level of the detected
+ATA burden. When the accuracy reached 100%, the DL clas-
+siﬁers’ outputs match expert annotations perfectly, elimi-
+nating the need for any re-annotation. For those with 99%
+accuracy, equivalent to approximately 15 minutes of discrep-
+ancies in a 24 -hour recording (1% of data), the results are
+also highly reliable, necessitating minimal or even no relab-
+eling by the expert. An accuracy of 95% indicates a relatively
+reliable detection process (an error for approximately 70 mi-
+nutes of data), some 1-minute windows requiring relabeling.
+Finally, an accuracy of 90% or an error rate of 10% means a
+need to review the results.
+Figure 2 DL classiﬁer global structure. The classi ﬁer that processes 1-minute window of ECG and RR embed 3 panels: /C15The ﬁrst panel consists of expert
+networks that focus on global morphology, mean P-wave, and RR intervals of the window. /C15The second panel is the arrhythmia decision part of the classi ﬁer.
+In this panel, the user can interact with the network to disable expert networks. /C15The last panel is present to consider the temporal aspect of Aﬁb and Aﬂ episodes.
+This panel analyzes the whole Holter recording and assigns to each minute a label (A ﬁb, Aﬂ, NSR).
+Fleury et al An Interactive Modular ECG Approach for Deep Learning of Atrial Tachyarrhythmias 865
+Level 3 details the ATA category, differentiating and re-
+porting the outcomes for A ﬁb and A ﬂ separately, providing
+a detailed view of the classi ﬁer’s capability in distinguishing
+between the 2 types of ATA. The Bland-Altman analysis was
+used to quantify agreement between expert ATA annotations
+and classiﬁer outcomes.22 See Appendix B for further details.
+Results
+Automated ﬁrst-pass analysis
+At level 1 of the statistical analysis, ATA was detected in 105
+of the 106 recordings, with ATA episodes corresponding to
+99% sensitivity. The only false-negative ATA detection
+was related to a short 2-minute AFib episode on a 24-hour
+recording. When paroxysmal ATA episodes were sorted by
+length, this episode was the shortest one, and the next ATA
+episodes lasted 5 minutes and were correctly identiﬁed. Spec-
+iﬁcity for ATA detection at the patient level was 85%.
+When considering each 1-minute recording segment sepa-
+rately, the performance of our model to discriminate between
+NSR and ATA was high (F1 score 99% for NSR and ATA)
+on the test set.
+Considering level 2, we calculated the accuracy for each
+recording. Table 1 shows categorical classi ﬁcation at
+different level of accuracy. All ATA recordings and
+98.75% of NSR recordings had an accuracy /C2190%.
+For recordings with paroxysmal ATA episodes, the mean
+difference between expert annotation and detected outcomes
+was 8.2 minutes (range, 0 –50 min). ATA windows were
+correctly detected in 22 of 32 recordings.
+For recordings with permanent ATA, the mean difference
+between expert annotation and detected outcomes was 5 mi-
+nutes (range, 0–134 min). In 64 of the 74 permanent ATA re-
+cordings, all expert ATA windows were correctly detected.
+The average overall error was 6 minutes (range, 0 –134
+min). In 86 recordings, all ATA expert-adjudicated windows
+were correctly detected.
+Focusing on the 40 ATA recordings whose accuracy was
+less than 100%, the average overall difference was 15.5 mi-
+nutes (range, 1 –134 min), 8.5 minutes and 36 minutes in
+paroxysmal and permanent datasets, respectively.
+Regarding NSR recordings, 12 cases had an overdetection
+of ATA episodes. The difference was negligible in 8 record-
+ings (range, 2 –6 minutes), and 1 patient had an error rate of
+97% (1150 minutes).
+Figure 3 shows the Bland-Altman plots for the 2 ATA
+detection dataset expert annotation and the DL-based
+algorithm. The systematic bias was –6.14 min with a 2SD
+5 172.13 min.
+At level 3, we scored the classi ﬁer on its ability to distin-
+guish between A ﬁb and A ﬂ patterns among detected ATA.
+Considering each 1-minute recording segment separately,
+our model could discriminate A ﬁb and A ﬂ episodes with
+F1 score of 95% and 90%, respectively. When considering
+only ATA minutes that had an overlap between expert anno-
+tation and detection by the classi ﬁer
+(true positive minutes), 74 recordings of 106 had their ar-
+rhythmias correctly classiﬁed between Aﬁb and Aﬂ. The pro-
+portions of A ﬁba n dA ﬂ minutes correctly detected by the
+classiﬁer were 92% and 98%, respectively, for an overall
+classiﬁcation success rate at 94%.
+Manual second-pass analysis
+Fifteen Holter recordings showed an accuracy below 90%.
+Detailed characteristics for each recording are given in
+Table 2. Of note, 11 of the 15 recordings showed a permanent
+atrial arrhythmia.
+For 7 of 15 recordings, an intuitive single-module deac-
+tivation was enough to correct t he automated analysis. For
+instance, case 1 in Table 2 is a permanent A ﬁbc a s ea c c o r d -
+ing to the expert, but the algorithm reports 994 A ﬁbm i n u t e s ,
+194 A ﬂ minutes, and 6 NSR minutes. An additional expert
+statement was permanent atrioventricular dissociation with
+regular rhythm and bradycardia (44 beats/min), and in this
+setting RR statistics are not i nformative for detection of
+ATA.
+Disabling the RR module ( Figure 4A) allowed relabeling
+Aﬂ and NSR as A ﬁb, so with a single click the accuracy was
+improved from 83.2% to 100%.
+Another representative case was case 78, a permanent
+Aﬂ lasting 1354 minutes, according to the expert. The
+classi ﬁer detected A ﬂ for 1117 minutes and 237 minutes
+of A ﬁb. Visual inspection of the ECG traces at the time
+of detected A ﬁbm i n u t e s(Figure 4 B) showed that the atrial
+electrical activity (sawtoot h F-waves) was better identi ﬁed
+in lead A. As expected, disabling lead B module and re-
+computing the data improved accuracy from 82.2% to
+100%.
+For the 7 cases in which a single manual modi ﬁcation was
+enough to improve the accuracy, the most frequent interven-
+tion was disabling a single-lead ECG. Recomputing the DL
+analysis took a few seconds for 24 hours of data on our com-
+puter.
+External cohort validation: MIT-BIH Atrial
+Fibrillation database
+Considering the low number of 1-minute windows of atrial
+ﬂutter, we considered only 2 cardiac rhythm classes: normal
+sinus rhythm and ATA. The classi ﬁer obtains an F1-score of
+97% for the NSR class and 96% for the ATA class.
+Table 1 NSR and ATA results depending on the accuracy level
+Accuracy
+NSR
+recordings
+(Total: 80)
+ATA
+recordings
+(Total:
+106)
+Permanent
+ATA
+recordings
+(Total: 74)
+Paroxysmal
+ATA
+recordings
+(Total: 32)
+100% 68 66 64 2
+99% 76 96 70 26
+95% 78 102 71 31
+90% 79 106 74 32
+ATA 5 atrial tachyarrhythmias; NSR 5 normal sinus rhythm.
+866 Heart Rhythm O 2, Vol 5, No 12, December 2024
+Discussion
+The major ﬁndings of our study are the following: Using a
+large, beat-to-beat annotated, 2-lead Holter database (282
+Holter recordings generally lasting more than 1200 minutes)
+with paroxysmal and sustained atrial ﬁbrillation and atrial
+ﬂutter episodes, we built a modular DL software to classify
+atrial rhythm. Our model combined both preprocessed ECG
+data and raw ECG data to use ECG features based on expert
+cardiologist reasoning for ECG diagnosis. The overall perfor-
+mances of our classiﬁer were excellent, with F1 scores above
+0.95. Nonetheless, there were clinically signi ﬁcant residual
+errors, most often related to the classi ﬁcation of the atrial
+arrhythmia type (A ﬁbv sA ﬂ). Using a dedicated interface,
+we could easily and quickly correct approximately half of
+erroneous diagnostics. The most frequent successful editing
+process was disabling 1 of the ECG leads.
+Figure 3 Bland-Altman plot between the duration of ATA of the 2 methods (expert vs DL) in case of A: permanent ATA (n 5 74), B: paroxysmal ATA (n 5
+32), and C: on the whole dataset (n 5 186). The mean number of minutes by the classi ﬁer is plotted along the x-axis, and the difference between the expert
+annotation and that of the classi ﬁer along the y-axis. The dotted gray lines represent 95% con ﬁdence intervals for the mean.
+Fleury et al An Interactive Modular ECG Approach for Deep Learning of Atrial Tachyarrhythmias 867
+Resting ECG and computerized interpretation of
+the ECG
+Efforts to automatize ECG measurement and interpretation
+started in the late 1950s, leading to improvement such as the
+introduction of miniature digital computers and interpretative
+softwares. In 1990, the Common Standards for Quantitative
+Electrocardiography (CSE Project) under the leadership of Pro-
+fessor Joss Willems in Leuven in Belgium established data-
+bases containing, not only the raw digital ECG waveforms
+for testing measurements but also the consensus ECG interpre-
+tations performed by the CSE experts who met for over 10
+years. The concept of ECG databases remain critical for the
+development of new ECG softwares.23,24
+The quality of outputs by ECG interpretation programs
+has been consistently questioned. However, keeping in
+mind that millions of ECGs are collected and analyzed annu-
+ally in the setting of diagnostic statements at bedside, or serial
+comparisons of ECG or epidemiological studies, reduction of
+physician reading time could be of major bene ﬁt. Computer-
+assisted ECG interpretation decreased analysis time by up to
+24% to 28% for experienced readers. 25–27
+Regarding cardiac rhythm statements, it is generally
+admitted that physician overreading to correct computer-
+based electrocardiogram rhythm diagnoses remains manda-
+tory.28,29
+De Bie et al 30 evaluated the accuracy of 7 ECG interpre-
+tation programs in detecting abnormal rhythms. Digital
+ECGs were analyzed by the manufacturers ’ interpretation
+programs, focusing on the ability to distinguish sinus rhythm
+from non-sinus rhythm, and to identify atrial ﬁbrillation/
+ﬂutter and other abnormal rhythms. All programs could
+distinguish between sinus and non-sinus rhythms. However,
+false-positive rates varied from 2.1% to 5.5%. False-negative
+rates varied from 2.7% up to 55.9%, and the authors
+concluded that physicians should not rely on computer
+statement alone.30
+Shah and Rubins 31 also observed frequent errors in the
+interpretation of nonsinus rhythms and recommends expert
+overreading. Published studies consistently agree that ECG
+algorithms are ef ﬁcient to detect normal sinus rhythm. The
+difﬁculty in making a correct diagnosis of the underlying
+rhythm is typically linked to recognizing P waves with a
+small amplitude, varying P-wave morphologies, or P waves
+masked by underlying noise, QRS complexes, or T or U
+waves, paced rhythms, or tremor. 31–34
+Artiﬁcial intelligence enhanced
+electrocardiography
+The most recent development in the ﬁeld of automated ECG
+analysis has been the use of arti ﬁcial intelligence (AI),
+including a variety of machine learning techniques to aid
+interpretation. With better machine learning algorithms,
+computerized interpretation of ECGs has clearly improved
+arrhythmia detection, achieving an accuracy close to
+95%.35,36 Hannun and coauthors16 developed a DL approach
+for ECG analysis by using a deep neural network for identi-
+fying 12 rhythm abnormalities by using single-lead ECGs.
+When validated against independent data reported by a com-
+mittee of certiﬁed cardiologists, their algorithm was shown to
+be superior to an average cardiologist in identifying these
+rhythm abnormalities (receiver operating characteristics,
+0.97 vs 0.78). 16,37
+Long-term ECG
+In a recent European Heart Rhythm Association position pa-
+per, experts recognized the central dilemma in evaluating
+optimal monitoring duration in the AFib search. Even very
+long monitoring (30 days) may be insufﬁcient to detect all ep-
+isodes. To de ﬁne arbitrarily a standard monitoring time, the
+experts stated that a monitoring duration of a minimum of
+2 weeks of continuous monitoring is required to maximize
+AF detection. Editing of such massive beat-to-beat ECG
+Table 2 Description of expert annotation minutes and detected minutes on the 15 patients below the 90% accuracy threshold
+DB
+Nb
+Analyzed
+time
+Expert Detected
+Accuracy
+Second
+passAﬁbA ﬂ ATA A ﬁbA ﬂ ATA
+40 1182 0000 1150 1150 0.027
+70 1307 1250 57 1307 0 1307 1307 0.043
+49 1386 1386 0 1386 176 1210 1386 0.126
+142 1387 1387 0 1387 371 1016 1387 0.267
+64 1437 1437 0 1437 423 996 1419 0.294
+124 1400 774 283 1057 596 511 1107 0.786
+78 1354 0 1354 1354 237 1117 1354 0.824 &
+1 1194 1194 0 1194 994 194 1188 0.832 &
+120 1322 0 1322 1322 87 1129 1216 0.854
+12 1413 0 1413 1413 175 1228 1403 0.869 &
+115 1437 0 1437 1437 1251 186 1437 0.87 &
+33 1328 166 1162 1328 38 1156 1194 0.881 &
+107 1433 0 1433 1433 150 1281 1431 0.893 &
+172 1164 1164 0 1164 1040 124 1164 0.893
+150 852 252 0 252 164 87 251 0.896 &
+The heart symbol in the second-pass column means that a single-module deactivation in the user interface is required to correct the automated analysi s.
+Aﬁb 5 atrial ﬁbrillation; Aﬂ 5 atrial ﬂutter; ATA 5 atrial tachyarrhythmias.
+868 Heart Rhythm O 2, Vol 5, No 12, December 2024
+Figure 4 Conﬁguration of the user interface screen and 2 representative use cases from the H-DB ( A and B). The user interface screen layout consists of the
+following components, from top to bottom: Heart rate (HR) trend window to review HR at any time selected with a mowing cursor. The HR format is maximum/
+average/minimum. ECG strip window to review the ECG at the time of the HR cursor location. Individual beat labels and beat-to-beat RR intervals are dis played
+in the ECG window. DL classiﬁer output window: The diagram represents the distribution of ATA events across the 24 hours with a color scheme,yellow markers
+for Aﬁb minutes and green markers for Aﬂ minutes. The DL outputs are locked to HR trend and ECG strips. DL control window to enable or disable the modular
+components of the DL classiﬁer, from left to right: individual ECG leads A or B, individual networks morphology, P wave and RR statistics, and temporal analysis
+button (HMM) Figure 4a corresponds to the use case of recording 1 in Table 2. It is a permanent atrial ﬁbrillation with atrioventricular dissociation and therefore a
+perfectly ﬂat HR trend and regular RR intervals in the ECG window. Raw DL classi ﬁer outputs are both A ﬁb and A ﬂ segments. Disabling the meaningless RR
+statistics module (vertical thick arrow) restores a valid output with only Aﬁb minutes. B: corresponds to the use case of recording 78 in Table 2. It is a permanent
+atrial ﬂutter obvious in lead A. Raw DL classi ﬁer outputs are both A ﬁb and Aﬂ segments. Disabling the analysis on lead B ( vertical thick arrow) restores a valid
+output with only A ﬂ minutes.
+Fleury et al An Interactive Modular ECG Approach for Deep Learning of Atrial Tachyarrhythmias 869
+data (approximately 100,000 cardiac beats per 24 hours) re-
+quires new techniques for ECG analysis, and AI could be a
+signiﬁcant improvement. 38
+Basic Holter algorithms have not changed much, and
+together with handling very-long-term ECG data, noise re-
+mains a key challenge in ECG signal processing. Holter de-
+vices have been speci ﬁcally developed to record the ECG
+during daily out-of-hospital activities, and reducing ambient
+noise is a major processing task. It is even more dif ﬁcult
+because the number of ECG leads is reduced, down to 2 or
+only 1 lead. In this study, we included high-quality Holter re-
+cordings, and reducing noise was not a key issue. In a more
+standard noise environment, ﬁltering the ECG remains
+needed keeping in mind that for atrial arrhythmias detection
+the analysis of the atrial electrical activity is crucial. 39
+Finally, for P-wave signal analysis, more specialized prepro-
+cessing methods than that focusing on enhancing the QRS
+complex could be recommended.
+DL models need large databases to train, but private or
+publicly available Holter databases with beat-to-beat annota-
+tions are not common. 40 Ivora et al 40 used ambulatory ECG
+recordings consisting of 12,111 single-lead Holter ECG re-
+cordings, but each recording was 30 seconds long, sampled
+at 200 Hz. In the THEW project, Holter recordings in the
+warehouse were provided by research academic centers and
+major pharmaceutical companies. A ﬁb recordings were few
+and lasted only 10 minutes. 41
+Typically, DL algorithms for ambulatory ECGs are based
+on so-called “supervised” and “unsupervised” machine
+learning. Supervised learning uses labeled data for training,
+and unsupervised learning uses only raw data. Deep
+learning–based ATA detectors can therefore be categorized
+according to whether the R-R intervals and R-R intervals ra-
+tios or only the raw ECG serve as inputs to the network. 42–44
+As far as ambulatory ECG is concerned, most studies focus
+performances of DL techniques to detection of A ﬁb
+episodes, and the distinction between A ﬁb and A ﬂ is less
+well studied.
+Ben-Moshe et al44 have compared the performance of R-R
+interval inputs versus single-lead raw ECG-based ATA de-
+tectors, A ﬁb episodes, and A ﬂ episodes.44 The authors
+collected 321 Holter recordings from 3 cardiology centers
+with manual beat-to-beat annotations. The authors concluded
+that the raw ECG network signi ﬁcantly outperformed the
+model, using R-R intervals as input. However, the perfor-
+mance was not similar across ECG leads, with some leads
+performing better for A ﬁb episodes detection. In the Ben-
+Moshe et al 44 study, error analysis showed that a large per-
+centage of false-negative windows from the raw ECG
+network contained AFl episodes. The authors suggested
+that this could be explained by the fact that DL models
+need a large database to train. The percentage of AFl win-
+dows in the training set was very small. In our study, we com-
+bined supervised and unsupervised networks, with 2 leads of
+raw ECG data. The total number of 1-minute A ﬂ windows in
+the training was 20,337 from 96 recordings. Differentiating
+between AFib and A ﬂ is essential because the management
+of patients is not similar. For A ﬁb, patient rhythm control
+and rate control are recommended strategies. For most Aﬂ pa-
+tients, catheter ablation is preferred over pharmacologic ther-
+apy because of the high success rate. Atrial and ventricular
+arrhythmia categories are numerous, and because the preva-
+lence of some arrhythmias is extremely low in most Holter
+recordings, we could not include in our study atrial tachy-
+cardia episodes, although it is obviously as critical as differ-
+entiating Aﬁb and Aﬂ for clinical purpose.45 Comprehensive
+rhythm ECG analysis by DL-based algorithms will probably
+not be available in the next future. In the same way, detection
+of atrial extrasystoles is a conventional task for any Holter al-
+gorithm. Building a high sensitivity algorithm to discriminate
+arrhythmias from regular sinus rhythm is not challenging.
+However, some atrial arrhythmias such as frequent isolated
+atrial extrasystoles, or sustained atrial runs, may mimic
+Aﬁbo rA ﬂ episodes, leading to false-positive detections.
+Our results, based on a large database of long-term record-
+ings, show that an AI-based strategy is associated with very
+high performances to detect atrial arrhythmias. However,
+although also associated with high metrics, the correct classi-
+ﬁcation of atrial ﬁbrillation and atrial ﬂutter is associated with
+lower performances.
+Modular architecture and future developments
+Modular architectures are commonly used for AI-based al-
+gorithm. In the current study, we purposely designed our
+DL model with a modular setup in which each software
+module carries out a well-de ﬁned ECG-processing task,
+such as the architecture of the MEANS ECG software. 26,46
+Our choice was based on the hypothesis that a DL classi-
+ﬁer for atrial arrhythmias based on a modular structure
+mimicking expert physician ECG interpretation would
+not only provide accurate atrial arrhythmias detection but
+also help to edit and correct the AI-based ﬁrst-pass
+analysis.
+In our study, each network is focusing on a given ECG
+pattern typical of atrial arrhythmias in a totally transparent
+way to the cardiologists. Inputs and outputs of each network
+are clearly de ﬁned based on prior electrocardiography
+knowledge together with the goal of each network in the
+global analysis. The design based on prior ECG knowledge
+is furthermore necessary for the design of the interfaces be-
+tween DL outputs and the Holter editing tasks. DL output
+markers at any time can be easily reviewed with associated
+standard editing tools, such as ECG strips or Page mode
+(raw ECG in the morphology module), R-R interval graphs
+(R-R module) and other arrhythmias markers ( Figure 1 and
+Figure 4 ). Each network or each ECG lead can be enabled
+or disabled with instantaneous feedback after reanalysis, to
+identify which modules and which ECG lead contributed
+most to the output. Increased interaction between clinical
+Holter experts and AI developers is likely to improve future
+DL performances.33
+The modular approach is also expected to be useful for
+improvement of distinct tasks in the signal analysis of
+870 Heart Rhythm O 2, Vol 5, No 12, December 2024
+Holter recordings. Despite the overall excellent perfor-
+mance of our algorithm, discrimination between A ﬁb
+and A ﬂ was less perfect. The analyses of the diagnosis er-
+rors of the AI-based algorithm are highly informative.
+Currently, in the P wave DL network, we used coherent
+time averaging of normal cardiac beats. The complexes
+were aligned on the R peak sample (sampling rate 200
+Hz, Figure Appendix A.3 ) and likely there was a signi ﬁ-
+cant variation of the trigger point over time (jittering).
+Alternately, in a next version of the DL model, the P-
+wave network will be updated by replacing time averaging
+with selection of reference, single individual complexes
+based on optimal signal-to-noise ratio of the atrial electri-
+cal activity. Another improvement will be to interface the
+morphology and the P-wave networks with multi-lead
+Holter recordings. Finally, in a revised version of the
+DL model, enabling and disabling each network will be
+automated, based on quantitative ECG features such as
+signal-to-noise ratio.
+Finally, the modular architecture of our algorithm will
+allow us to assess the diagnosis value of each of its parts,
+providing some clues for explainability.
+Limitations
+The classi ﬁer’s performance was assessed using the F1
+score. This metric aims to evaluate a model ’s ability to
+accurately predict positive samples by calculating the har-
+monic mean of sensitivity and positive predictive value.
+However, its effectiveness can be limited by its indepen-
+dence from the prevalence of the predicted condition
+and its inability to provide information about the error dis-
+tribution.
+As said above, the only false-negative ATA detection was
+related to a short 2-minutes AFib episode on a 24-hour
+recording. It was the only episode of ATA during the moni-
+toring, with otherwise regular sinus rhythm and absence of
+atrial extrasystole. Likely the application of HMM in such
+instance is acting as a “soft ﬁlter,” and indeed disabling the
+HMM as allowed by the user interface restores in this
+recording A ﬁb detection. In this study, A ﬁb episodes of
+approximately 5 minutes ’duration were accurately detected.
+A low ATA burden is associated with a lower risk of throm-
+boembolic,8–11 but nonetheless the DL software must be
+improved, and manual deactivation of the HMM cannot be
+considered intuitive.
+Another limitation of this study lies in the spectrum of
+ATA episodes in the H-DB, with many permanent ATA
+cases or many recordings in stable sinus rhythm. In our study,
+there were no episodes of regular atrial tachycardia. In addi-
+tion, examples with frequent atrial extrasystoles and frequent
+atrial runs are also missing, and the performances of our
+software should be reevaluated with an enriched annotated
+database.
+Ultimately, the duration of ambulatory recordings in clin-
+ical practice is increasing up to 1 to 4 weeks, and noise levels
+can be high in such situations. It is therefore also imperative
+to collect an annotated ATA database representative of these
+trends.
+Conclusions
+Using a large, beat-to-beat annotated, 2-lead Holter data-
+bazse, we built a modular DL software based on a modular
+structure mimicking expert physician ECG interpretation to
+classify atrial rhythm. The overall performance of the classi-
+ﬁer was excellent. Nonetheless, there were clinically signi ﬁ-
+cant residual errors, most often related to the classi ﬁcation of
+the atrial arrhythmia type (A ﬁbv sA ﬂ). The modular struc-
+ture of the algorithm helps to edit and correct the AI-based
+ﬁrst-pass analysis with a dedicated interface and will provide
+a ﬁrst step toward explainability.
+Funding Sources: This work was supported by the French National
+Research Agency (ANR-10-IAHU04-LIRYC).
+Disclosures: Rémi Dubois, Pierre Maison-Blanche Microport CRM
+consultant. Quentin Fleury, Sylvain Christophle-Boulard: Microport CRM
+employees.
+Authorship: All authors attest they meet the current ICMJE criteria for
+authorship.
+Patient Consent: Consent was not required due to the use of de-identi ﬁed
+data.
+Ethics Statement: The Holter database is compliant with European privacy
+regulatory requirements.
+Appendix
+Supplementary data
+Supplementary data associated with this article can be found
+in the online version at https://doi.org/10.1016/10.1016/j.
+hroo.2024.09.007.
+References
+1. Di Carlo A, Bellino L, Consoli D, et al. Prevalence of atrial ﬁbrillation in the
+Italian elderly population and projections from 2020 to 2060 for Italy and the
+European Union: the FAI Project. EP Europace 2019;21:1468 –1475.
+https://doi.org/10.1093/europace/euz141 .
+2. Martin SS, Aday AW, Almarzooq ZI, et al. 2024 heart disease and stroke statis-
+tics: a report of us and global data from the American Heart Association. Circu-
+lation 2024;149:e347 –e913. https://doi.org/10.1161/CIR.0000000000001209.
+3. Hindricks G, Potpara T, Dagres N, et al. 2020 ESC Guidelines for the diagnosis
+and management of atrial ﬁbrillation developed in collaboration with the Euro-
+pean Association for Cardio-Thoracic Surgery (EACTS): the Task Force for
+the diagnosis and management of atrial ﬁbrillation of the European Society of
+Cardiology (ESC). Developed with the special contribution of the European Heart
+Rhythm Association (EHRA) of the ESC. European Heart Journal 2020;
+42:373–498. https://doi.org/10.1093/eurheartj/ehaa612.
+4. Lip GYH, Edwards SJ. Stroke prevention with aspirin, warfarin and ximelagatran
+in patients with nonvalvular atrial ﬁbrillation: a systematic review and meta-anal-
+ysis. Thromb Res 2006;118-3:321 –333. https://doi.org/10.1016/j.thromres.
+2005.08.007.
+5. Page RL, Wilkinson WE, Clair WK, Mc Carthy EA, Pritchett EL. Asymptom-
+atic arrhythmias in patients with symptomatic paroxysmal atrial ﬁbrillation
+and paroxysmal supraventricular tachycardia. Circulation 1994;89:224 –227.
+https://doi.org/10.1161/01.CIR.89.1.224 .
+6. Hindricks G, Piorkowski C, Tanner H, et al. Perception of atrial ﬁbrillation before
+and after radiofrequency catheter ablation. Circulation 2005;112:307 –313.
+https://doi.org/10.1161/CIRCULATIONAHA.104.518837.
+7. Healey JS, Connolly SJ, Gold MR, et al. Subclinical atrial ﬁbrillation and the risk
+of stroke. N Engl J Med 2012;366:120 –129. https://doi.org/10.1056/NEJ-
+Moa1105575.
+Fleury et al An Interactive Modular ECG Approach for Deep Learning of Atrial Tachyarrhythmias 871
+8. Link MS, Giugliano RP, Ruff CT, et al. Stroke and mortality risk in pa-
+tients with various patterns of atrial ﬁbrillation. Circulation: Arrhythmia
+and Electrophysiology 2017;10:e004267 https://doi.org/10.1161/CIR-
+CEP.116.004267 .
+9. Van Gelder IC, Healey JS, Crijns HJ, et al. Duration of device-detected subclin-
+ical atrial ﬁbrillation and occurrence of stroke in ASSERT. Eur Heart J 2017;
+38:1339–1344. https://doi.org/10.1093/eurheartj/ehx042.
+10. Mcintyre W, Benz A, Becher N, et al. Direct oral anticoagulants for stroke preven-
+tion in patients with devicedetected atrial ﬁbrillation: a study-level meta-analysis
+of the noah-afnet 6 and artesia trials. Circulation 2023;149(13):981 –988.
+https://doi.org/10.1161/CIRCULATIONAHA.123.067512.
+11. Kirchhof P, Toennis T, Goette A, et al. Anticoagulation with edoxaban in patients
+with atrial high-rate episodes. N Engl J Med 2023;389:1167 –1179.
+https://doi.org/10.1056/NEJMoa2303062.
+12. Steinberg J, Varma N, Cygankiewicz I, et al. 2017 ISHNE-HRS expert consensus
+statement on ambulatory ECG and external cardiac monitoring/telemetry. Ann
+Noninvasive Electrocardiol 2017;22(3):e12447 https://doi.org/10.1111/a-
+nec.12447.
+13. Haddi Z, Ananou B, Alfaras M, et al. Automatic atrial ﬁbrillation arrhythmia
+detection using univariate and multivariate data. Algorithms 2022;15(7):231.
+https://doi.org/10.3390/a15070231.
+14. Babaeizadeh S, Gregg RE, Helfenbein ED, Lindauer JM, Zhou SH. Improve-
+ments in atrial ﬁbrillation detection for real-time monitoring. J Electrocardiol
+2009;42:522–526. https://doi.org/10.1016/j.jelectrocard.2009.06.006.
+15. Somani S, Russak AJ, Richter F, et al. Deep learning and the electrocardiogram:
+review of the current state-of-the-art. EP Europace 2021;23:1179 –1191.
+https://doi.org/10.1093/europace/euaa377.
+16. Hannun A, Rajpurkar P, Haghpanahi M, et al. Cardiologist-level arrhythmia
+detection and classiﬁcation in ambulatory electrocardiograms using a deep neural
+network. Nature Med 2019;25 https://doi.org/10.1038/s41591-018-0268-3.
+17. Minchole A, Rodriguez B. Arti ﬁcial intelligence for the electrocardiogram. Na-
+ture Med 2019;25:22 –23. https://doi.org/10.1038/s41591-018-0306-1.
+18. Vaglio M, Maison-Blanche P, Toninelli G, Isola L, Ferrari F, Badilini F. Cer-s, an
+ECG platform for the management of continuous ECG recordings and databases.
+Computing in Cardiology (CinC) 2022;498:1 –4. https://doi.org/10.22489/-
+CinC.2022.336.
+19. Moody G, Mark R. A new method for detecting atrial ﬁbrillation using r-r inter-
+vals. Computers in Cardiology 1983;10:227 –230. https://doi.org/10.13026/
+C2MW2D.
+20. Goldberger AL, Amaral LAN, Glass L, et al. Physiobank, physiotoolkit, and physi-
+onet. Circulation 2000;101:e215–e220.https://doi.org/10.1161/01.CIR.101.23.e215.
+21. Van Rijsbergen CJ. Information Retrieval, 2nd ed. Butterworth-Heinemann;
+1979.
+22. Bland J, Altman D. Statistical methods for assessing agreement between
+two methods of clinical measurement. The Lancet 1986;327:307 –310.
+https://doi.org/10.1016/S0140-6736(86)90837-8 .
+23. Macfarlane PW, Kennedy J. Automated ecg interpretation — a brief history from
+high expectations to deepest networks. Hearts 2021;2:433 –448. https://doi.or-
+g/10.3390/hearts2040034.
+24. Willems JL, Arnaud P, van Bemmel JH, Degani R, Macfarlane PW, Zywietz C.
+Common standards for quantitative electrocardiography: goals and main re-
+sults. CSE working party. Methods Inf Med 1990;29(04):263 –271.
+https://doi.org/10.1055/s-0038-1634793 .
+25. Macfarlane P, Devine B, Latif S, McLaughlin S, Shoat D, Watts M. Methodology
+of ECG interpretation in the Glasgow program. Methods Inf Med 1990;
+29:354–361.
+26. Van Bemmel J, Kors J, Van Herpen G. Methodology of the modular ecg analysis
+system means. Methods Inf Med 1990;29:346 –353.
+27. Hongo RH, Goldschlager N. Status of computerized electrocardiography. Cardiol
+Clin 2006;24:491–504. https://doi.org/10.1016/j.ccl.2006.03.005.
+28. Klig ﬁeld P, Badilini F, Denjoy I, et al. Comparison of automated interval mea-
+surements by widely used algorithms in digital electrocardiographs. Am Heart J
+2018;200:1–10. https://doi.org/10.1016/j.ahj.2018.02.014.
+29. Poon K, Okin PM, Klig ﬁeld P. Diagnostic performance of a computer-based ecg
+rhythm algorithm. J Electrocardiol 2005;38:235 –238. https://doi.org/10.1016/j.-
+jelectrocard.2005.01.008.
+30. De Bie J, Martignani C, Massaro G, Diemberger I. Performance of seven ECG inter-
+pretation programs in identifying arrhythmia and cardiovascular syndrome. J Electro-
+cardiol 2020;58:143–149. https://doi.org/10.1016/j.jelectrocard.2019.11.043.
+31. Shah AP, Rubin SA. Errors in the computerized electrocardiogram interpretation
+of cardiac rhythm. J Electrocardiol 2007;40:385 –390. https://doi.org/10.1016/j.-
+jelectrocard.2007.03.008.
+32. Bogun F, Anh D, Kalahasty G, et al. Misdiagnosis of atrial ﬁbrillation and its clin-
+ical consequences. Am J Med 2004;117:636 –642. https://doi.org/10.1016/-
+j.amjmed.2004.06.024.
+33. Schlapfer J, Wellens HJ. Computer-interpreted electrocardiograms: bene ﬁts and
+limitations. J Am Coll Cardiol 2017;70:1183 –1192. https://doi.org/10.1016/j.-
+jacc.2017.07.723.
+34. Taggar J, Coleman T, Lewis S, Heneghan C, Jones M. Accuracy of methods for diag-
+nosing atrial ﬁbrillation using 12-lead ECG: a systematic review and meta-analysis.
+Int J Cardiol 2015;184C:175–183. https://doi.org/10.1016/j.ijcard.2015.02.014.
+35. Acharya UR, Oh SL, Hagiwara Y, et al. A deep convolutional neural network model
+to classify heartbeats. Comput Biol Med 2017;89:389 –396. https://doi.org/10.
+1016/j.compbiomed.2017.08.022.
+36. Li Q, Rajagopalan C, Clifford G. Ventricular ﬁbrillation and tachycardia classi ﬁ-
+cation using machine learning method. IEEE Trans Biomed Eng 2013;
+61(6):1607–1613. https://doi.org/10.1109/TBME.2013.2275000.
+37. Zhu H, Cheng C, Yin H, et al. Automatic multilabel electrocardiogram diagnosis
+of heart rhythm or conduction abnormalities with deep learning: a cohort study.
+Lancet Digit Health 2020;2:e348 –e357. https://doi.org/10.1016/S2589-7500
+(20)30107-2.
+38. Kalarus Z, Mairesse GH, Sokal A, et al. Searching for atrial ﬁbrillation: looking
+harder, looking longer, and in increasingly sophisticated ways — an EHRA posi-
+tion paper. EP Europace 2022;25:185 –198. https://doi.org/10.1093/europa-
+ce/euac144.
+39. Thakor NV, Zhu Y-S. Applications of adaptive ﬁltering to ECG analysis: noise
+cancellation and arrhythmia detection. IEEE Trans Biomed Eng 1991;
+38:785–794. https://doi.org/10.1109/10.83591.
+40. Ivora A, Viscor I, Nejedly P, et al. QRS detection and classi ﬁcation in Holter ECG
+data in one inference step. Sci Rep 2022;12:12641 https://doi.org/10.
+1038/s41598-022-16517-4.
+41. Couderc J-P. The telemetric and Holter ECG warehouse initiative (thew): a data
+repository for the design, implementation and validation of ECG-related technol-
+ogies. 2010 Annual International Conference of the IEEE Engineering in Medi-
+cine and Biology. IEEE, 2010. pp. 6252 –6255
+42. Xue J, Yu L. Applications of machine learning in ambulatory ECG. Hearts 2021;
+2:472–494. https://doi.org/10.3390/hearts2040037.
+43. Rajpurkar P, Hannun AY, Haghpanahi M, Bourn C, Ng AY. Cardiologist-level
+arrhythmia detection with convolutional neural networks. arXiv preprint ar-
+Xiv:1707.01836 2017. https://doi.org/10.48550/arXiv.1707.01836
+44. Ben-Moshe N, Tsutsui K, Biton S, Sornmo L, Behar JA. Rawecgnet: deep
+learning generalization for atrial ﬁbrillation detection from the raw ecg. arXiv pre-
+print arXiv:2401.05411 2023. https://doi.org/10.48550/arXiv.2401.05411
+45. Heeger C-H, Kuck K-H, Tilz RR. Very high-power short-duration catheter
+ablation for treatment of cardiac arrhythmias: insights from the fast and furious
+study series. J Cardiovasc Electrophysiol 2024;35:547 –556. https://doi.org/10.
+1111/jce.16113.
+46. Kors JA, Van Herpen G. Methodology of QT-interval measurement in the
+modular ECG analysis system (means). Ann Noninvasive Electrocardiol 2009;
+14:S48–S53. https://doi.org/10.1111/j.1542-474X.2008.00261.x.
+872 Heart Rhythm O 2, Vol 5, No 12, December 2024

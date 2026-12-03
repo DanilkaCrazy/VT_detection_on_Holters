@@ -1,0 +1,1624 @@
+DOI: 10.1056/AIoa2500164
+ORIGINAL ARTICLE
+The author affiliations are listed at 
+the end of the article.
+Jonathan B. Moody can 
+be contacted at jmoody@
+inviasolutions .com; and Venkatesh 
+L. Murthy can be contacted at 
+vlmurthy@med .umich .edu.
+A Foundation Transformer Model with 
+Self-Supervised Learning for ECG-Based 
+Assessment of Cardiac and Coronary Function
+Jonathan B. Moody , Ph.D.,1 Alexis Poitrasson-Rivière , Ph.D.,1 Jennifer M. Renaud , Ph.D.,1 Tomoe Hagio , Ph.D.,1  
+Fares Alahdab , M.Sc., M.D.,2,3 Mouaz H. Al-Mallah , M.Sc., M.D.,4 Michael D. Vanderver , B.Sc.,1  
+Sascha N. Goonewardena , M.D.,5,6 Edward P. Ficaro , Ph.D.,1,5 and Venkatesh L. Murthy , M.D., Ph.D.5
+Received: February 19, 2025; Revised: September 25, 2025; Accepted: October 4, 2025; Published: November 26, 2025
+Abstract
+BACKGROUND The wide availability of labeled electrocardiogram (ECG) data has driven 
+major advances in artificial intelligence (AI)–based detection of structural and functional 
+cardiac abnormalities and thus in ECG-based diagnosis. However, many critical, high-value 
+clinical diagnostic applications, such as assessing myocardial ischemia and coronary micro-
+vascular and vasomotor dysfunction, remain underserved due to the limited availability of 
+labeled datasets. We developed a self-supervised ECG foundation model and demonstrated 
+how this approach can overcome this limitation.
+METHODS We pretrained a modified vision transformer model using a large database of 
+unlabeled ECG waveforms (MIMIC-IV-ECG, N=800,035). The model was then fine-tuned 
+using smaller databases that included high-quality labels derived from positron emission 
+tomography (N=3126) and clinical reports (N=13,704) for 12 clinical, demographic, and 
+traditional ECG prediction tasks. Diagnostic accuracy and model generalizability were 
+evaluated across five additional cohorts, including the publicly available PTB-XL and UK 
+Biobank databases and labels from cardiac magnetic resonance imaging and single-pho -
+ton-emission computed tomography.
+RESULTS Diagnostic performance varied across tasks, with the area under the receiver 
+operator curve (AUROC) ranging from 0.763 for the detection of impaired myocardial flow 
+reserve (MFR<2) to 0.955 for impaired left ventricular ejection fraction (LVEF<35%). Self-
+supervised learning (SSL) pretraining greatly improved diagnostic accuracy in 11 of the 
+12 prediction tasks compared with conventional de novo supervised training. The model 
+retained strong performance across three external and two internal cross-modality data -
+bases, with the AUROC ranging from 0.771 for impaired MFR to 0.949 for impaired LVEF.
+CONCLUSIONS This versatile ECG foundation model demonstrates that SSL pretraining 
+enhances diagnostic accuracy and generalizability across diverse cardiac diagnostic appli -
+cations. By enabling effective learning from limited labeled data, this approach supports AI 
+development for complex but clinically critical tasks, such as detecting myocardial ischemia 
+and coronary microvascular and vasomotor dysfunction, where high-quality labels are costly 
+and scarce. (Funded by the Department of Veterans Affairs and others.)
+NEJM AI 2025;2(12)
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 2
+Introduction
+N
+early 1 in 17 emergency department visits in 
+the United States is for chest pain, representing 
+almost 8 million encounters annually. 1 Chest 
+pain is also the reason behind nearly 6 million outpatient 
+clinic visits per year.2 Cardiac stress testing is the dominant 
+diagnostic approach for evaluating such patients. 3 Several 
+noninvasive testing modalities provide important diagnos -
+tic measures of cardiac and coronary function, albeit with 
+varying accessibility and cost (Fig. 1). Artificial intelligence 
+(AI) models of electrocardiograms (ECGs) have excelled 
+at automating ECG interpretation and show promise as 
+low-cost diagnostic tools. 4 Because of the wide availability 
+of ground truth annotations from clinical ECG and echo -
+cardiographic findings, supervised learning using large, 
+labeled databases has been the dominant paradigm for 
+nearly all of these applications.5
+ECGs can also detect myocardial ischemia and infarction, 
+providing insight into perfusion and potassium balance, 
+which inform the management of cardiovascular disease. 
+Positron emission tomography (PET) myocardial perfu -
+sion imaging (MPI) is the gold standard for accurate char -
+acterization of ischemia and coronary microvascular and 
+vasomotor dysfunction (CMVD). 6,7 Such testing enables 
+quantitative cardiac and cardiovascular measures — most 
+importantly, myocardial flow reserve (MFR), which has 
+independent diagnostic and prognostic utility for known or 
+suspected coronary artery disease. 8-10 However, PET MPI 
+is costly and not widely available, 11 limiting the availabil -
+ity of data derived from quantitative PET measurements. 
+Consequently, AI-enhanced approaches in this arena have 
+been very limited.
+Foundation models and self-supervised learning (SSL) 
+have enabled paradigm shifts across many AI domains. 12 
+Foundation models are trained on broad data and can be 
+adapted to a range of downstream tasks. 13 SSL enables 
+such models to learn powerful task-agnostic representa -
+tions from large unlabeled databases, allowing for efficient 
+fine-tuning using smaller task-specific annotated data -
+bases.14 This approach underlies many state-of-the-art 
+large language and computer vision models.15,16
+Despite these strengths, foundation models and SSL meth-
+ods have yet to be widely applied to ECG signals. A related 
+AI innovation, the transformer architecture, 17 now stan -
+dard in natural language processing, 18 excels at modeling 
+long-range dependencies in sequential data but has rarely 
+been applied to ECGs.19,20
+In this work, we developed an SSL foundation model based on 
+a modified vision transformer,21 and pretrained it using a gen-
+erative pretext task in a large database of 800,035 unlabeled 
+ECG waveforms. The model was then fine-tuned in smaller 
+labeled databases for 12 demographic and clinical prediction 
+tasks across three major dimensions of cardiology: myocar-
+dial function, coronary perfusion, and cardiac rhythm. Four 
+tasks focused on assessing myocardial ischemia and coronary 
+microvascular and vasomotor dysfunction (CMVD), which 
+Emergency Department Outpatient
+Ischemia/Myocardial/uni0020Perfusion
+Rhythm
+LVEF/Myocardial/uni0020Systolic/uni0020Function
+Viability/Myocardial/uni0020Scar
+MFR/CMVD
+Cost
+Diagnostic Utility
+Accessibility
+7 8 Million
+per/uni0020Year
+Million
+per/uni0020Year5 7
+Noninvasive/uni0020Cardiac
+Stress/uni0020Testing
+ECG Echo SPECT MRI PET
+Figure 1. Chest Pain Encounters in the United 
+States and Available Noninvasive Testing 
+Modalities.
+From left to right, as modality cost increases and accessibility 
+decreases, the traditional capabilities and diagnostic utility 
+for assessing cardiac and coronary function tend to increase. 
+CMVD denotes coronary microvascular dysfunction; ECG, 
+electrocardiogram; Echo, echocardiogram; LVEF, left ventricular 
+ejection fraction; MFR, myocardial flow reserve; MRI, magnetic 
+resonance imaging; PET, positron emission tomography; and 
+SPECT, single-photon-emission computed tomography.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 3
+have been particularly inaccessible with ECG-AI models. We 
+demonstrate the efficacy of the SSL approach by comparing 
+the foundation model with an analogous model developed by 
+conventional de novo supervised training. The models were 
+evaluated across three external and two internal cross-mo -
+dality databases for diagnostic accuracy and generalizabil -
+ity. The results show that combining SSL with a transformer 
+architecture enables efficient training and robust diagnostic 
+performance of high-value, clinically impactful ECG-based 
+AI tools with limited labeled data.
+Methods
+DATA SOURCES
+Seven ECG databases were used for model development, 
+validation, fine-tuning, and testing ( Table 1). The first was 
+the publicly available MIMIC-IV-ECG repository v1.0 22,23 
+of standard 12-lead resting ECGs of 10 seconds’ duration. 
+These waveforms were used as unlabeled data for pretrain-
+ing the SSL foundation model.
+Three ECG databases were obtained from MPI registries 
+at the University of Michigan (UM) Frankel Cardiovascular 
+Center. These consisted of all patients who underwent 
+clinically indicated stress testing with ECG and concurrent 
+noninvasive MPI with either pharmacologic stress posi -
+tron emission tomography /computed tomography (PET /
+CT) (UM-PET cohort) or single-photon-emission computed 
+tomography (SPECT) using pharmacologic (UM-phSPECT 
+cohort) or exercise (UM-exSPECT cohort) stress. The 
+UM-PET database was used for model development, internal 
+validation, and fine-tuning, and the two SPECT databases 
+for model evaluation and internal cross-modality testing.
+Quantitative measurements of gold standard PET-MPI data 
+were used to generate ECG labels for task-specific fine-tun-
+ing of the foundation model. The PET data were randomly 
+split at the patient level (not study level) into training, vali -
+dation, and holdout test subsets in the approximate ratio of 
+3:1:1 (N=3126/1041/1031). All three Michigan cohorts 
+were reviewed to remove any patient-level overlap. Patients 
+who had undergone both PET /CT and SPECT /CT exam -
+inations were included only in the UM-PET cohort and 
+were excluded from the SPECT cohorts to avoid label leak-
+age. Only the earliest evaluable examination was included 
+for patients with more than one MPI examination. Patients 
+were excluded if they had a history of heart transplanta -
+tion, missing or uninterpretable image data, or missing 
+demographic or hemodynamic data. All patient data were 
+deidentified, and informed consent was waived under an 
+exemption from the University of Michigan Institutional 
+Review Board.
+The fifth database was a cohort of clinical patients under -
+going routine PET-MPI stress testing at Houston Methodist 
+(HM) Hospital and was used for external testing of PET-
+MPI prediction tasks (HM-PET cohort).
+The sixth database was the publicly available PTB-XL ECG 
+database.24,25 The predefined folds of these data were used 
+to fine-tune and evaluate the SSL foundation model for 
+automatic ECG interpretation and diagnosis tasks. The 
+entire dataset was also used for externally testing the SSL 
+model fine-tuned on the UM-PET database for the three 
+demographic prediction tasks.
+The last database was the publicly available UK Biobank 
+database, 26 which was used for external testing of left 
+ventricular ejection fraction (LVEF) and demographic 
+tasks.
+Table 1. ECG Databases Used in This Study.*
+ECG Database Source Imaging Modality Subjects (N) ECGs (N)
+MIMIC-IV-ECG physionet.org — 161,352 800,035
+UM-PET University of Michigan PET/CT 5198 10,396
+HM-PET Houston Methodist Hospital PET/CT 758 1516
+UM-phSPECT University of Michigan SPECT/CT 5102 10,204
+UM-exSPECT University of Michigan SPECT/CT 1533 3066
+PTB-XL physionet.org — 18,969 21,799
+UK Biobank ukbiobank.ac.uk CMR 66,670 66,670
+Total     259,582 913,686
+* All PET/CT and SPECT/CT databases included both a rest and stress ECG from individual imaging examinations for each patient. CMR denotes cardiac 
+magnetic resonance; CT, computed tomography; ECG, electrocardiogram; HM-PET, Houston Methodist positron emission tomography database; PET, 
+positron emission tomography; SPECT, single-photon-emission computed tomography; UM-exSPECT, University of Michigan single-photon-emission 
+computed tomography exercise stress database; UM-PET, University of Michigan positron emission tomography database; and UM-phSPECT, 
+University of Michigan single-photon-emission computed tomography pharmacologic stress database.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 4
+NONINVASIVE STRESS TESTING
+Routine rest and stress cardiac rubidium-82 PET examina-
+tions were performed in accordance with clinical guidelines 
+for MPI testing 27 and measurement of myocardial blood 
+flow (MBF)28,29 as previously described.30
+Cardiac technetium-99m sestamibi SPECT examinations 
+were performed in accordance with guidelines 31 as previ -
+ously described.32 LVEF33 and stress total perfusion deficit 
+(TPD)34 were routinely estimated for all imaging examina -
+tions. Pharmacologic stress was induced in the UM-PET 
+cohort with intravenous bolus administration of regade -
+noson (0.4 mg) and in the UM-phSPECT cohort with either 
+regadenoson alone or in combination with low-level tread -
+mill exercise. In the UM-exSPECT cohort, stress was induced 
+by treadmill exercise using a Bruce, modified Bruce, or 
+Cornell protocol. Heart rate and systolic and diastolic blood 
+pressure were monitored continuously during imaging.
+Twelve-lead ECG waveforms of 10 seconds’ duration and 
+500-Hz sampling rate were recorded at baseline immedi -
+ately before stress testing and at 1-minute intervals during 
+stress (in supine position for pharmacologic or combination 
+pharmacologic/low-level exercise stress) or once during 
+each exercise stage (for exercise stress). Both rest and stress 
+ECG waveforms accompanying each PET MPI examina -
+tion were used for ECG-AI model development.
+DATA ANNOTATIONS
+ECG annotations were derived for stress and resting ECGs 
+acquired simultaneously with PET-MPI (nine prediction 
+tasks) or SPECT-MPI (five tasks); for resting ECGs acquired 
+on the same day as cardiac magnetic resonance imaging 
+(MRI) in the UK Biobank data (four tasks); and for resting 
+ECGs in the PTB-XL data (six tasks) (Table 2).
+Absolute MBF in ml/minute/ g of tissue was measured from 
+30-frame dynamic PET images at rest and under stress 
+with a clinically validated, commercially available one-tis -
+sue compartmental model, and MFR was computed as the 
+ratio of stress over rest MBF and was averaged globally over 
+the entire left ventricular myocardium.35,36 Stress TPD was 
+computed from relative myocardial perfusion images as 
+previously described.37
+Left ventricular volumes were measured from 16-frame 
+ECG-gated myocardial perfusion images using a clinically 
+validated, commercially available algorithm, and LVEF was 
+Table 2. Prediction Tasks and ECG Databases Used for Pretraining, Fine-Tuning, and Testing the SSL Foundation Model.*
+Task MIMIC-IV-ECG UM-PET HM-PET UM-phSPECT UM-exSPECT PTB-XL UK Biobank
+LV myocardial perfusion
+ MFR P F/H E — — — —
+ Rest MBF P F/H E — — — —
+ Stress MBF P F/H E — — — —
+ Stress TPD P F/H E O O — —
+LV myocardial function
+ LVEF P F/H E O O — E
+ LVEF reserve P F/H E — — — —
+Auto-ECG interpretation†
+ Diagnostic P — — — — F/H —
+ Rhythm P — — — — F/H —
+ Form P — — — — F/H —
+Demographic‡
+ Age P F/H E O O E E
+ BMI P F/H E O O E E
+ Sex P F/H E O O E E
+* MIMIC-IV-ECG data were unlabeled and used for self-supervised pretraining of foundation models. Labels for left ventricular myocardial perfusion 
+and function tasks were derived from positron emission tomography imaging. BMI denotes body-mass index (the weight in kilograms divided by the 
+square of the height in meters); E, external testing; ECG, electrocardiogram; F, fine-tuning; H, holdout testing; LV, left ventricular; LVEF, left ventricular 
+ejection fraction (threshold <35%; and LVEF reserve threshold <−5%); MFR, myocardial flow reserve (threshold <2); O, internal cross-modality 
+testing; P, self-supervised pretraining; Rest MBF, rest myocardial blood flow (threshold >1.2 ml/minute/g); SSL, self-supervised learning; Stress MBF, 
+stress myocardial blood flow (threshold <1.5 ml/minute/g); Stress TPD, stress total perfusion deficit (threshold >5%); UM-exSPECT, University of 
+Michigan single-photon-emission computed tomography exercise stress database; UM-PET, University of Michigan positron emission tomography 
+database; and UM-phSPECT, University of Michigan single-photon-emission computed tomography pharmacologic stress database.
+† Auto-ECG interpretation labels are derived from clinical ECG reports.
+‡ Demographic labels are derived from patient records.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 5
+computed as one minus the left ventricular volume ratio at 
+systole over diastole.33 LVEF reserve was computed as the 
+difference between stress and rest LVEF.38 In the UK Biobank 
+database, LVEF measurements derived from cardiac MRI 
+were obtained from the publicly available database.39,40
+These six tasks were treated as individual single-label 
+binary classifications with appropriate thresholds for con -
+tinuous measures obtained from the literature and clini -
+cal experience (MFR <2, stress MBF <1.5 ml/minute/ g, 
+rest MBF >1.2 ml/minute/ g, 28 stress TPD >5%, 41 LVEF 
+<35%,42 and LVEF reserve <−5%38).
+Three automated ECG interpretation tasks were treated 
+as multilabel classification tasks with three categories of 
+ECG statements as defined in the PTB-XL dataset: 44 diag-
+nostic statements, 12 rhythm statements, and 19 form 
+statements.24
+For the three demographic prediction tasks, age and body-
+mass index (BMI) were treated as continuous regression 
+tasks, and sex as a binary classification task with labels 
+determined by patient records.
+DEEP LEARNING MODEL
+Model Development
+The primary inputs for the SSL foundation model were 
+raw 12-lead ECG waveforms of 10 seconds’ duration. A 
+modified vision transformer (ViT) neural network 21 was 
+developed by adapting the initial patch embedding layer 
+for multichannel, one-dimensional input (1dViT) (see Fig. 
+S1A in the Supplementary Appendix). Waveform patches 
+of fixed 100 milliseconds’ duration corresponding to a 
+patch size of 50 were flattened, linearly projected into 
+an embedding space of dimension 800, combined with 
+a trainable class token, and summed with trainable posi -
+tional encoding. 21 A series of 12 transformer encoder 
+blocks followed, each incorporating prelayer normaliza -
+tion,43 8 self-attention heads, and a multilayer perceptron 
+with Gaussian error linear unit activation 44 and a hidden 
+dimension of 3200 (Fig. S1A). The final classifier head 
+consisted of global average pooling, layer normalization, 
+and a linear classifier.
+The number of input ECG leads was reduced from 12 to 8 
+(2 bipolar and 6 precordial) as the 3 augmented unipolar 
+leads are linear combinations of the bipolar leads, and by 
+Einthoven’s triangle equation, only 2 of the 3 bipolar leads 
+are linearly independent. 45 A fusion model for dual input 
+using resting and stress ECG waveforms was constructed 
+by concatenating the outputs of two pretrained 1dViT 
+backbones with the classifier heads removed (Fig. S1B) and 
+combining with a final linear classifier. This fusion model 
+was fine-tuned or trained from scratch (see Model Fine-
+Tuning below) using end-to-end learning, including both 
+stress and rest ECG input for each patient. The 1dViT back-
+bone contained 92.7 million trainable parameters and, 
+except for the modified 1D patch embedding and patch size 
+(50), its architecture is similar to a two-dimensional (2D) 
+ViT-B/16.21 All models were developed using the PyTorch 
+framework (v2.1.1).46 Our code is available at https:/ / github 
+.com /4dm -labs /ecgflow and pretrained model checkpoints 
+are available at https:/ /huggingface .co /4dm -labs.
+ECG Preprocessing
+Waveforms from the University of Michigan and Houston 
+Methodist Hospital underwent routine filtering for pow -
+erline interference and low-frequency baseline wander 47 
+using vendor software on the stress ECG carts. Waveforms 
+from the UK Biobank database, which had no prior vendor 
+preprocessing, underwent comparable in-house prepro -
+cessing using zero-phase distortion band-pass (0.01–150 
+Hz)48 and notch filtering (0.001 Hz). A small number of 
+waveforms from the MIMIC-IV-ECG database had missing 
+sample points, which were imputed using the mean. Each 
+waveform lead was additionally normalized to zero mean 
+and unit standard deviation (SD) using the grand mean 
+and SD of either the MIMIC-IV-ECG database during SSL 
+pretraining or the UM-PET ECG training database during 
+fine-tuning. The grand mean (±SD) in the MIMIC-IV-ECG 
+training split (N=780,035) for eight leads was 0.0099 
+(±0.2166) mV. This was similar to the grand mean (±SD) 
+in the UM-PET training split (also in physical mV units): 
+0.0153 (±0.2333).
+SSL Model Pretraining
+We adapted for 1D ECG data a particularly simple genera -
+tive SSL methodology called the masked autoencoder. 14,49 
+For SSL pretraining, the 1dViT backbone without the clas -
+sifier head was paired with a small transformer decoder 
+to perform a pretext task of masked signal modeling. 50,51 
+The decoder had eight transformer blocks similar to the 
+1dViT encoder but with an embedding dimension of 256 
+and 16 self-attention heads. 51 Embedded input patches 
+were randomly masked with a masking ratio of 60%, and 
+only unmasked patches were input to the encoder.51 Before 
+entering the decoder, encoded patches were combined 
+with a trainable token for each masked patch and summed 
+with positional encoding. The input waveform was recon -
+structed at the level of raw time steps with an L2 loss.51 Our 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 6
+pretraining method closely follows generative SSL methods 
+from the literature.21,50,51
+The model was trained using the AdamW optimizer 52 with 
+an initial learning rate of 1×10 −5 and linear warm-up for 
+five epochs to a peak of 1×10 −3 followed by a cosine decay 
+schedule.53 Pretraining was performed for 300 epochs with 
+a batch size of 384.
+Model Fine-Tuning
+The SSL-pretrained 1dViT encoder was subsequently 
+fine-tuned on labeled data for each prediction task. In 
+addition to the fusion 1dViT for dual stress–rest ECG 
+input, a single 1dViT model was also fine-tuned for rest-
+only ECG input to evaluate the additional performance 
+provided by using stress ECGs. Only the classifier head 
+and top four transformer blocks were trained during 
+fine-tuning, while freezing the remaining eight encoder 
+blocks. A binary cross-entropy loss function was utilized 
+for multi- and single-label tasks, and mean squared error 
+loss for continuous regression tasks. We used the AdamW 
+optimizer with linear warm-up of the learning rate from 
+1×10−5 to a peak of 5×10 −5 followed by cosine decay. 
+Model and training hyperparameters were set using sug -
+gested values from the literature. 21,54 Label smoothing 
+regularization 55 was tuned to optimize model calibration 56 
+by minimizing the mean absolute difference (Integrated 
+Calibration Index [ICI]) and 90th percentile absolute 
+difference (E90) between observed and predicted prob -
+abilities. 57 For the automated ECG interpretation tasks, 
+positive label weights were used to compensate for label 
+imbalance during training and fine-tuning. Fine-tuning 
+was performed to maximize the area under the receiver 
+operator curve (AUROC) using 100 epochs with a batch 
+size of 256. Training iterations were stopped early when 
+validation AUROC failed to improve for ten consecutive 
+epochs. For comparison, the same model without SSL 
+pretraining was trained and validated de novo from ran -
+dom initialization with the same labeled data and train -
+ing setup, except the peak learning rate during linear 
+warm-up was set to 1×10 −3, as used for SSL pretraining. 54 
+In the same way, fine-tuning of the SSL pretrained model 
+and supervised de novo training for the automated ECG 
+interpretation tasks were performed using the PTB-XL 
+predefined training folds. 24
+Model Evaluation
+Feature maps generated at the last transformer block were 
+isolated and projected into two dimensions for cluster anal-
+ysis using the LocalMAP (local manifold approximation 
+projection) refinement of the PaCMAP (pairwise controlled 
+manifold approximation projection) dimension reduction 
+algorithm58,59 (Figs. S14–S17).
+Model discrimination of binary classification tasks was 
+assessed using receiver operating characteristic (ROC) 
+curves, diagnostic accuracy, AUROC, and macro averages 
+for multilabel tasks. Model calibration for these tasks was 
+assessed graphically with calibration curves of predicted 
+and observed probabilities, and quantitatively using the 
+ICI and E90. Continuous regression tasks were evaluated 
+with scatter and Bland–Altman plots of true and predicted 
+values, mean absolute error (MAE), and R2. All model eval-
+uations in the UK Biobank and PTB-XL databases used the 
+rest ECG single-input 1dViT model, as appropriate stress 
+ECGs were not available in these databases (limited four-
+lead exercise ECGs that are available in UK Biobank were 
+not adapted here).
+Label efficiency was evaluated for four tasks over two data-
+bases: LVEF and MFR (UM-PET), and the two automated 
+ECG interpretation tasks (PTB-XL). The pretrained SSL 
+model was fine-tuned over a series of randomly sampled 
+data subsets of decreasing size. For comparison, the same 
+model was also trained de novo from random initialization 
+using the same hyperparameter settings described above. 
+Each model was then evaluated with holdout data, and the 
+entire process was repeated five times with different ran -
+dom seeds.
+STATISTICAL METHODS
+For diagnostic evaluation, the DeLong test 60 was used to 
+compare single-label AUROCs, the McNemar test 61 for 
+comparison of sensitivity and specificity, and the Leisenring 
+test62 for comparison of positive and negative predictive 
+values. Bootstrap methods were used to compare multi -
+label models. 63 To facilitate comparison between ROC 
+curves, a threshold was selected at the point on the curve 
+that minimized the distance to the point of perfect discrim-
+ination (sensitivity=1, specificity=1). Subgroup analysis of 
+model performance was performed, stratifying by age (<60 
+years), BMI (<30), sex, diabetes, dyslipidemia, hyperten -
+sion, known coronary artery disease (CAD), LVEF (<50%), 
+and stress TPD (<5%).
+Continuous variables are summarized as mean±SD or 
+median [first through third quartiles]. Welch’s unequal 
+variances t-test or Wilcoxon rank-sum tests were used as 
+appropriate for comparisons of continuous parameters, and 
+chi-square tests were used to compare categorical variables. 
+Two-sided P values less than 0.05 were considered statisti-
+cally significant.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 7
+Results
+PATIENT POPULATIONS
+The MIMIC-IV-ECG repository provided 800,035 diag -
+nostic resting ECGs acquired in 161,352 patients. For 
+SSL pretraining, ECG data were split into training and val -
+idation subsets (N=780,035 and N=20,000 [97.5% and 
+2.5%], respectively), and no other patient data were used. 
+In the UM-PET cohort, after excluding 259 heart trans -
+plant patients and 4 PET /CT patients due to uninterpreta-
+ble PET data or missing demographic data, 5198 patients 
+were available for ECG-AI model development and testing: 
+3126 (training or fine-tuning), 1041 (validation), and 1031 
+(holdout test) (Fig. S2). The sizes of evaluation cohorts are 
+listed in Table 1.
+BASELINE CHARACTERISTICS
+Baseline characteristics are shown in Table 3, stratified by 
+patient cohort. As expected, the PET MPI cohorts for model 
+derivation and holdout test had nearly identical demograph-
+ics and risk factor profiles. However, the pharmacologic 
+stress SPECT MPI testing cohort differed meaningfully 
+from the PET MPI cohorts. SPECT patients were older, with 
+lower rates of obesity, diabetes, and history of myocardial 
+infarction, and higher rates of hypertension, hyperlipid -
+emia, and mortality. Baseline characteristics of the exercise 
+stress SPECT MPI cohort are compared in Table S1. The 
+number of positive cases for each task and cohort (overall 
+and within subgroups) is shown in Figures S6–S10. In par -
+ticular, the prevalence of impaired LVEF was very low in the 
+UM-exSPECT (0.5%) and UK Biobank (0.3%) cohorts.
+SSL PRETRAINING
+Figure 2  compares ECG-AI model performance with and 
+without SSL pretraining for nine tasks evaluated in the 
+external HM-PET database. SSL pretraining produced sig -
+nificant AUROC increases from +0.055 to +0.103 for all 
+binary classification tasks except prediction of impaired 
+LVEF reserve (+0.006, P = 0.850; see Tables S2–S4 for 
+complete summaries, including point estimates and 95% 
+confidence intervals for each evaluation metric). In addi -
+tion, R 2 was increased and MAE was reduced for contin -
+uous regression tasks (Table S2). Additional testing of 
+these same tasks evaluated in the UM-PET holdout data -
+base yielded similar diagnostic performance and SSL 
+benefits (Fig. S3, Table S4). Strong diagnostic perfor -
+mance was maintained in internal, cross-modality tests 
+evaluated in the pharmacologic (UM-phSPECT) and exer -
+cise (UM-exSPECT) stress SPECT cohorts, and external 
+tests in the UK Biobank and PTB-XL databases ( Fig. 3 ) 
+(labels were not available for every task).
+Table S3 and Figure S4 compare ECG-AI model perfor -
+mance for three automated ECG interpretation tasks in 
+the PTB-XL database. The increased performance with 
+SSL pretraining was maintained in terms of macro AUROC 
+across all tasks (+0.035 to +0.129; P < 0.0097), as well as 
+macro Youden index for two of the three tasks (+0.100 to 
++0.219; P < 0.0089).
+Label efficiency of the SSL pretrained model is compared 
+with de novo training in Figure 4 for four tasks across two 
+databases. Label efficiency varied by task and database, 
+but generally improved with SSL pretraining. The de novo 
+model AUROC tended to plateau at under 100% of the 
+training data, while the SSL-pretrained model continued to 
+increase. In all four tasks, the SSL model reached the high -
+est AUROC achieved by the de novo model with far less 
+than 100% of the training data.
+Two examples of model calibration are shown in Figure S5. 
+Model calibration was improved in terms of ICI and E90 
+after tuning label smoothing regularization.
+Subgroup analysis demonstrated broadly consistent model 
+performance over multiple tasks and evaluation databases 
+(Figs. S6–S10).
+BENEFITS OF STRESS ECG
+Some performance increases were observed for the 
+dual-input (stress–rest ECG) 1dViT model compared with 
+the single-input (rest-only ECT) model. However, they 
+tended to be more modest in magnitude and scope than 
+those of SSL pretraining. The AUROC improved for the 
+stress MBF task (rest-only ECG, 0.841, 95% confidence 
+interval [CI], 0.812 to 0.870 vs. stress–rest ECG, 0.866, 
+95% CI, 0.840 to 0.892; P = 0.0052) and stress TPD 
+(rest-only ECG, 0.740, 95% CI, 0.707 to 0.772 vs. stress–
+rest ECG, 0.762, 95% CI, 0.730 to 0.794; P = 0.0411). 
+However, changes in sensitivity and specificity using 
+stress–rest ECGs were mixed (sensitivity: MFR, +0.061, 
+95% CI, 0.0256 to 0.0956; stress MBF, +0.005, 95% 
+CI,−0.0371 to 0.0464; LVEF, +0.062, 95% CI, 0.0056 to 
+0.1183] (specificity: MFR, −0.047, 95% CI, −0.0754 to 
+−0.0179; stress MBF, +0.056, 95% CI, 0.0334 to 0.0793; 
+LVEF, −0.053, 95% CI, −0.0697 to −0.0371). Note that 
+all external evaluations with UK Biobank and PTB-XL 
+databases (including SSL vs. non-SSL) used the single-in -
+put rest-only model, as stress ECGs were not available.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 8
+Table 3. Baseline Characteristics of Patients Who Underwent Stress Testing by Myocardial Perfusion Imaging in the UM-PET and UM-phSPECT 
+Databases.*
+Characteristic
+UM-PET UM-phSPECT
+P valueModel Derivation Holdout Test Internal Test
+N 4167 1031 5102  
+Demographics
+ Age (years) 63 (12) 63 (12) 66 (12) <0.001
+ Male sex — n (%) 2312 (55) 590 (57) 2874 (56) <0.001
+Race — n (%)†        
+ White 3404 (82) 840 (81) 4127 (81) <0.001
+ Black 512 (12) 115 (11) 504 (10)  
+ Other 251 (6) 76 (7) 471 (9)  
+Cardiovascular risk factors — n (%)
+ Body-mass index‡ 34 (10) 33 (9) 30 (6) <0.001
+ Obesity 2539 (61) 599 (58) 2303 (45) <0.001
+ Hypertension 3179 (76) 776 (75) 4017 (79) <0.001
+ Diabetes 1652 (40) 422 (41) 1676 (33) <0.001
+ Hyperlipidemia 2747 (66) 673 (65) 3699 (73) <0.001
+ Family history of coronary artery disease 2807 (67) 681 (66) 1715 (34) <0.001
+ Current smoker 336 (8) 99 (10) 1135 (22) <0.001
+ History of myocardial infarction 799 (19) 200 (19) 714 (14) <0.001
+ Prior percutaneous coronary intervention 816 (20) 201 (19) 952 (19) <0.001
+ Prior coronary artery bypass graft 418 (10) 102 (10) 491 (10) <0.001
+Symptoms — n (%)
+ Angina 1819 (44) 431 (42) 2204 (43) <0.001
+ Dyspnea 665 (16) 172 (17) 1077 (21) <0.001
+Hemodynamics
+ Heart rate, rest (bpm) 73 (14) 73 (13) 69 (13) <0.001
+ SBP, rest (mm Hg) 132 (23) 131 (24) 143 (25) <0.001
+ DBP, rest (mm Hg) 71 (24) 71 (22) 80 (13) <0.001
+ Rate pressure product (mm Hg bpm) 9658 (2496) 9527 (2470) 9853 (2522) <0.001
+ Heart rate, stress (bpm) 93 (20) 92 (16) 101 (20) <0.001
+ SBP, stress (mm Hg) 120 (31) 119 (30) 161 (27) <0.001
+ DBP, stress (mm Hg) 64 (39) 63 (36) 80 (14) <0.001
+MPI measurements
+ LV ejection fraction, rest (%) 57 (15) 58 (15) — 0.806
+ LV ejection fraction, stress (%) 61 (16) 61 (16) 65 (13) <0.001
+ Total perfusion deficit, stress (%) 7 (10) 7 (11) 5 (9) <0.001
+ Myocardial blood flow, rest (ml/minute/g) 1.08 (0.39) 1.08 (0.41) — 0.929
+ Myocardial blood flow, stress (ml/minute/g) 2.17 (0.83) 2.16 (0.82) — 0.784
+ Myocardial flow reserve 2.11 (0.72) 2.12 (0.74) — 0.884
+* DBP denotes diastolic blood pressure; LV, left ventricular; SBP, systolic blood pressure; UM-PET, University of Michigan positron emission 
+tomography cohort; and UM-phSPECT, University of Michigan single-photon-emission computed tomography pharmacologic stress cohort.
+† Race was self-reported by patients.
+‡ The body-mass index is the weight in kilograms divided by the square of the height in meters.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 9
+1.0
+0.8
+0.6
+Sensitivity
+Specificity
+0.4
+0.2
+MFR
+AUROC
+0.771 (SSL)
+0.712 (no SSL)
+Stress MBF
+AUROC
+0.835 (SSL)
+0.797 (no SSL)
+Stress TPD
+AUROC
+0.831 (SSL)
+0.783 (no SSL)
+Rest MBF
+AUROC
+0.845 (SSL)
+0.777 (no SSL)
+LVEF Reserve
+AUROC
+0.819 (SSL)
+0.813 (no SSL)
+LVEF
+AUROC
+0.949 (SSL)
+0.894 (no SSL)
+R2
+0.382 (SSL)
+0.178 (no SSL)
+Patient Sex
+AUROC
+0.915 (SSL)
+0.812 (no SSL)
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+Specificity
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+Specificity
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+Sensitivity
+Specificity
+Patient/uni0020Age/uni0020(Years) Patient/uni0020BMI
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+Specificity
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+Specificity
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+100
+90
+80
+Predicted
+Predicted Sensitivity Sensitivity
+Sensitivity Sensitivity Sensitivity
+True
+70
+60
+40
+20
+30
+50
+20 4030 6050 8070 90 100
+60
+50
+40
+True
+30
+20
+20 30 40 50 60
+1.0
+0.8
+0.6
+Specificity
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+R2
+0.454 (SSL)
+0.152 (no SSL)
+R2
+SSL pretraining No SSL pretraining
+Figure 2. External Tests Evaluated in the HM-PET Database.
+Task performance was compared with and without self-supervised learning (SSL) pretraining. The SSL pretrained model was fine-
+tuned in the University of Michigan positron emission tomography (UM-PET) model derivation cohort. The non-SSL model underwent 
+supervised de novo training from random initialization in the same UM-PET cohort. A complete summary is given in Table S2. AUROC 
+denotes area under the receiver operator curve; BMI, body-mass index (the weight in kilograms divided by the square of the height in 
+meters); HM-PET, Houston Methodist positron emission tomography cohort; LVEF, left ventricular ejection fraction; MBF, myocardial 
+blood flow; MFR, myocardial flow reserve; and TPD, total perfusion deficit.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 10
+Discussion
+We applied a label-efficient SSL approach to implement a 
+foundation model capable of performing multiple clinically 
+relevant ECG-based prediction tasks with limited labeled 
+data. The model was pretrained with an SSL method on a 
+large publicly available database of unlabeled ECG data and 
+was then fine-tuned on smaller datasets with labels derived 
+from PET, patient demographics, and clinical ECG reports, 
+targeting 12 prediction tasks. The model was validated 
+in five additional databases that included labels derived 
+1.0
+0.8
+0.6
+0.4
+Sensitivity
+Sensitivity
+Sensitivity
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+0.4
+Sensitivity
+Sensitivity
+Sensitivity
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+0.4
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+1.0
+0.8
+0.6
+0.4
+Sensitivity
+Sensitivity
+Sensitivity
+Specificity
+0.2
+0
+1.0 0.8 0.6 0.4
+LVEF
+UKBiobank
+(N=34,216)
+AUROC
+0.833 (SSL)
+0.2 0
+LVEF
+UM-exSPECT
+(N=1533)
+AUROC
+0.946 (SSL)
+Stress TPD
+UM-exSPECT
+(N=1533)
+AUROC
+0.743 (SSL)
+Patient Sex
+UM-exSPECT
+(N=1533)
+AUROC
+0.972 (SSL)
+LVEF
+UM-phSPECT
+(N=5102)
+AUROC
+0.944 (SSL)
+Stress TPD
+UM-phSPECT
+(N=5102)
+AUROC
+0.744 (SSL)
+Patient Sex
+UM-phSPECT
+(N=5102)
+AUROC
+0.957 (SSL)
+1.0
+0.8
+0.6
+0.4
+Specificity
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+Patient Sex
+UKBiobank
+(N=66,670)
+AUROC
+0.921 (SSL)
+1.0
+0.8
+0.6
+0.4
+Specificity
+Specificity Specificity Specificity
+Specificity Specificity Specificity
+0.2
+0
+1.0 0.8 0.6 0.4 0.2 0
+Patient Sex
+PTB-XL
+(N=21,799)
+AUROC
+0.861 (SSL)
+Figure 3. Additional Tests of the SSL Pretrained Model in the UM-phSPECT, UM-exSPECT, UK Biobank, 
+and PTB-XL Databases.
+AUROC denotes area under the receiver operator curve; LVEF, left ventricular ejection fraction; SSL, self-supervised learning; TPD, total 
+perfusion deficit; UM-exSPECT, University of Michigan single-photon-emission computed tomography exercise stress cohort; UM-
+phSPECT, University of Michigan single-photon-emission computed tomography pharmacologic stress cohort.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 11
+from two additional imaging modalities (MRI and SPECT). 
+Compared with de novo supervised training, the SSL para -
+digm consistently improved the diagnostic accuracy of 11 
+of the 12 prediction tasks investigated. Importantly, this 
+approach may facilitate the development of deep learning–
+based, low-cost testing strategies for more complex cardiac 
+diagnostics previously thought to be inaccessible due to the 
+need for extremely large training datasets.
+ECG-AI PREDICTION TASKS
+Of our 12 ECG prediction tasks, 7 have been previously 
+studied. ECG-AI prediction of LVEF was reported by 
+Attia et  al. 42 and has been externally validated in multi -
+ple prospective cohorts. 64 In our small, PET-derived LVEF 
+dataset, we observed remarkably high diagnostic accu -
+racy after de novo supervised training, which was signifi -
+cantly improved with SSL pretraining and fine-tuning, 
+0.75
+0.70
+0.65
+AUROC
+AB
+Training/uni0020Data/uni0020(%)
+10%/uni0020data
+0.60
+0.55
+20 40 60 80 100
+MFR
+N=3126
+Auto ECG Rhythm
+N=16,832
+0.95
+0.90
+0.85
+AUROC
+Training/uni0020Data/uni0020(%)
+0.80
+0.75
+20 40 60 80 100
+Auto ECG Diagnosis
+N=17,084
+0.90
+0.85
+0.80
+AUROC
+Training/uni0020Data/uni0020(%)
+55%/uni0020data
+0.75
+0.70
+20 40 60 80 100
+LVEF
+N=3126
+0.96
+0.94
+0.92
+0.88
+0.90
+0.86
+AUROC
+Training/uni0020Data/uni0020(%)
+18%/uni0020data
+0.84
+0.82
+20 40 60 80 100
+CD
+SSL pretraining No SSL pretraining SSL pretraining No SSL pretraining
+SSL pretraining No SSL pretraining SSL pretraining No SSL pretraining
+Figure 4. Evaluation of Label Efficiency.
+This figure shows the area under the receiver operator curve (AUROC) versus the fraction of training data used for supervised fine-
+tuning after self-supervised learning (SSL) pretraining and de novo training with no SSL pretraining. Panel A shows the myocardial flow 
+reserve (MFR) task and Panel B shows the left ventricular ejection fraction (LVEF) task in the University of Michigan positron emission 
+tomography (UM-PET) holdout database; Panel C shows the automated electrocardiogram (ECG) diagnosis task; and Panel D shows 
+the automated ECG rhythm task in the PTB-XL database. Macro-averaged AUROCs are shown in Panels C and D.
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 12
+and remained consistently high in external and internal 
+cross-modality testing.
+ECG-AI prediction of age, BMI, and sex has been reported 
+by several groups, 63,65-68 under the hypothesis that differ -
+ences between predicted and actual values reflect general 
+cardiovascular or cardiometabolic health, or hormonal 
+status.69 Again, we observed quantitative and diagnostic 
+accuracy comparable to prior studies, 63,67,68 including in 
+two publicly available datasets (PTB-XL and UK Biobank), 
+and the accuracy was further improved by SSL pretrain -
+ing. Similarly, the SSL foundation model fine-tuned in the 
+PTB-XL database also increased diagnostic accuracy for 
+three automated ECG interpretation tasks compared with 
+de novo training.
+Five of our prediction tasks leveraged rest and stress PET-
+derived labels that have not been previously studied with 
+deep neural network ECG modeling. Stress TPD is a rel -
+ative measure of myocardial perfusion that indicates the 
+extent and severity of focal obstructive epicardial disease.34 
+Stress and rest MBF and MFR (MFR=stress MBF divided 
+by rest MBF) are measures that provide complementary 
+information and add independent, incremental diagnos -
+tic and prognostic value to stress TPD measurements. 70,71 
+LVEF reserve provides additional information on the pres -
+ence of high-risk multivessel disease. 38,72 Together, these 
+PET-derived measures provide a comprehensive, state-of-
+the-art assessment of left ventricular myocardial and cor -
+onary function in patients with known or suspected CAD. 
+Furthermore, as stress and rest ECGs were acquired simul-
+taneously with each PET scan, these measures provide 
+high-quality data annotations for ECG model training and 
+fine-tuning.
+In addition to external testing of the ECG-AI model with 
+cardiac PET data from Houston Methodist Hospital, further 
+testing was performed in four other databases (UK Biobank, 
+PTB-XL, UM-phSPECT, and UM-exSPECT). Although the 
+UM-phSPECT and UM-exSPECT databases were collected 
+at the same institution as the UM-PET model derivation 
+database, these cohorts actually represent out-of-distri -
+bution datasets with respect to the UM-PET cohort. There 
+were significant differences between these cohorts ( Table 
+3 and Table S1) in clinical referral to stress testing; imag -
+ing and stress modality; patient demographics, symptoms, 
+and cardiovascular risk factors; resting and stress hemody-
+namics during image and ECG acquisition; LVEF and inci -
+dence of impaired LVEF (<35%); stress TPD and incidence 
+of abnormal stress TPD (<5%); and clinical outcomes (Fig. 
+S12). The 1dViT feature maps also exhibited distinct global 
+structures among these cohorts (Figs. S16 and S17). Labels 
+were not available for all tasks due to the retrospective 
+nature of the data, and labels for the LVEF and stress TPD 
+tasks were derived from modalities (MRI and SPECT) with 
+significantly different image resolution, noise properties, 
+and contrast compared with the model derivation database 
+(PET). Nevertheless, the SSL pretrained model retained 
+strong diagnostic performance similar to that of UM-PET 
+holdout testing.
+SSL PRETRAINING
+A number of different SSL pretraining approaches have 
+been described in the computer vision literature that 
+may be broadly classified as contrastive or generative. 73 
+Although these methods have often performed similarly 
+in the image recognition literature, generative approaches 
+have been reported to perform better in the context of mul-
+tichannel time-series modeling 49 and 2D retinal image 
+modeling.14 Our generative approach is analogous to that of 
+Zhou et  al.,14 which similarly showed strong performance 
+over several prediction tasks. The regularity of these types 
+of data across patients may make contrastive methods less 
+suitable for pretraining, although further investigation is 
+warranted.
+IMPACT OF STRESS ECG
+Four of our tasks address the prediction of ischemia-re -
+lated parameters (MFR, stress MBF, stress TPD, and LVEF 
+reserve) that involve pharmacologic or exercise stress test -
+ing and provide both resting and stress ECGs. Although 
+we expect stress perturbations to add important additional 
+information to model predictions for these tasks, we only 
+observed a modest increase in task performance com -
+pared with rest-only ECG input. In this retrospective obser-
+vational study, we were unable to definitively identify a 
+mechanism for the relatively high informational content of 
+resting ECGs compared with stress. Stress ECGs are often 
+subject to more noise and artifacts than resting ECGs and 
+routinely undergo more aggressive filtering, which may 
+suppress some useful signals. Furthermore, our SSL pre -
+training only included resting ECGs from the MIMIC-IV-
+ECG database. We aim to explore this question in future 
+studies by including stress ECGs in SSL pretraining and 
+through further analysis of feature map clustering.
+RELATED WORK
+Very few ECG-AI models have been reported that address 
+patients with angina undergoing stress testing. To our 
+knowledge, our ECG foundation model is the first deep 
+neural network that uses both rest and stress ECGs to 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 13
+detect multiple aspects of impaired myocardial perfusion, 
+confirming that tissue- and molecular-level pathophysi -
+ology results in characteristic electrophysiologic changes 
+detectable in surface ECG tracings. Ahmad et  al. 74 per -
+formed a groundbreaking study on a similar question in 
+patients with suspected CMVD. Using a range of machine 
+learning approaches with resting ECG data, they built pre -
+diction models to detect impaired coronary flow reserve, 
+a measure analogous to MFR and identified by invasive 
+coronary vasomotor reactivity testing. Although such inva -
+sive testing is precise, it is not routinely performed and can 
+be subject to substantial referral bias. Because of the lim -
+ited sample size and lack of stress perturbation data, the 
+accuracy of their prediction models was only moderate. 74 
+Alahdab et al. 75 recently reported an ECG machine-learn -
+ing model based on PET-derived labels to predict MBF 
+and MFR from resting ECGs. In an independent cohort of 
+patients who underwent SPECT MPI, they demonstrated 
+that machine learning–predicted MFR was significantly 
+associated with the risk of major adverse cardiac events. 
+Our results extend these earlier findings and confirm the 
+utility of ECGs for AI-enhanced assessment of myocardial 
+ischemia and CMVD.
+Several previous studies have reported high-performing 
+foundation models based on contrastive, token-based 
+SSL pretraining or conventional supervised learning. 5,76-77 
+These have primarily targeted traditional ECG interpre -
+tation, LVEF, and cardiac biomarker tasks, and have ben -
+efited from very large, private, labeled ECG databases. By 
+contrast, our choice of tasks was largely driven by the desire 
+to leverage high-value cardiac and coronary diagnostics 
+using much smaller, less accessible labeled databases. Vaid 
+et al.20 recently reported a foundation model based on the 
+BEiT (Bidirectional Encoder representation from Image 
+Transformers) framework, which also uses a token-based 
+SSL pretraining method with unlabeled data. However, the 
+BEiT framework operates on 2D images of ECGs rather 
+than the raw waveform signals used in our model. In 2D 
+benchmark comparisons reported by He et  al., 51 our SSL 
+pretraining method performed somewhat better on down -
+stream tasks than that used by BEiT.
+CLINICAL IMPLICATIONS
+Many successful ECG-based AI prediction models have 
+been reported for such tasks as automatic ECG interpreta -
+tion,4,5,63,78 detection of left ventricular and right ventricular 
+systolic dysfunction,42,64,79 and demographic inference.68,69 
+These studies have been enabled by the accessibility of very 
+large retrospective datasets derived from general ECG or 
+echocardiography populations, and the models are robust 
+in diverse external populations as observed in our study.
+In contrast, the stress testing populations considered in 
+this study are underrepresented in the ECG-AI literature, 
+reflecting the difficulties of training strong AI models that 
+address important diagnostic challenges for these patients. 
+These smaller populations are characterized by a high inci-
+dence of obesity, diabetes, and other cardiovascular risk 
+factors and comorbidities that are strongly associated with 
+CMVD development.7 CMVD causes myocardial ischemia 
+and symptomatic angina without obstructive coronary dis -
+ease80,81 and is associated with markedly increased rates of 
+adverse cardiac outcomes.10,82 Despite high prevalence and 
+prognostic relevance,10 CMVD is difficult to diagnose with 
+traditional clinical tools, and many patients remain undiag-
+nosed or have presumptive diagnoses without confirmation. 
+Advanced diagnostic measures that can identify CMVD 
+include quantitative coronary or myocardial flow reserve, as 
+measured by invasive vasomotor reactivity testing or nonin-
+vasive stress imaging with quantitative PET MPI9; transtho-
+racic doppler echocardiography; or cardiovascular MRI.83
+These advanced techniques are not widely available and 
+are substantially more costly than standard cardiovascular 
+testing methods, such as invasive coronary angiography and 
+exercise stress ECG, which cannot quantify MFR. Among 
+the advanced tests, quantitative PET MPI is considered the 
+noninvasive gold standard for assessing CMVD,84 and likely 
+provides the highest-quality data labels for AI model train -
+ing. Although guidelines broadly recommend PET testing 
+for a range of serious clinical conditions,85-87 its accessibility 
+remains limited. 11 In resource-constrained environments, 
+ECG-AI–predicted MFR could provide a cost-effective 
+initial test to direct patients who would benefit most from 
+quantitative PET MPI testing. Further, ECG-AI MFR could 
+be useful as an adjunct to other more accessible stress 
+testing modalities, such as stress SPECT MPI, MRI, stress 
+echocardiography, and exercise ECG, providing valuable 
+additional information on CMVD phenotyping.
+LIMITATIONS
+The present study did not evaluate the diagnostic perfor -
+mance of ECG-AI models for the detection of obstructive 
+CAD. Although inaccurate assessment of “balanced” mul -
+tivessel CAD is a long-standing limitation of standard SPECT 
+MPI,88 PET MPI enables much more accurate detection.89,90 
+We speculate that ECG-AI MFR could potentially improve 
+the diagnostic accuracy of MPI in the presence of high-risk 
+left main or multivessel obstructive CAD, as has been shown 
+for quantitative PET MFR in prior studies.91-93
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 14
+Global left ventricular PET MFR does not distinguish 
+CMVD from myocardial perfusion impairments due to 
+focal epicardial or diffuse CAD. Our recent work has shown 
+that regional quantitative PET measures combined with 
+relative perfusion and global MFR can be highly effective at 
+assessing the additive risk of diffuse or microvascular dis -
+ease.93,94 Further work will be necessary to integrate these 
+results with the present ECG-AI model predictions to fur -
+ther characterize CMVD.
+Although we provide benchmark comparisons with a 
+variety of models from the literature (Tables S5–S9), SSL 
+benchmarking with other architectures was not performed 
+in this study.
+Conclusion
+Our ECG foundation model using SSL and fine-tuning for 
+multiple clinical tasks with limited labeled data demon -
+strated strong diagnostic performance in five independent 
+databases. The model is uniquely capable of identifying 
+impaired MFR, a hallmark of CMVD, demonstrating that 
+a pretrained foundation model can enable AI applications 
+that are currently underdeveloped due to costly and scarce 
+high-quality labeled data.
+Disclosures
+Author disclosures and other supplementary materials are available at 
+ai .nejm .org.
+Sascha N. Goonewardena is supported by the Department of Veterans 
+Affairs MERIT grant 1I01CX002560, the National Institutes of Health 
+National Heart, Lung, and Blood Institute (NHLBI) grant R01HL150392, 
+and the Taubman Medical Research Institute (Wolfe Scholarship). 
+Venkatesh L. Murthy is supported by grants R01AG059729 from the 
+National Institute on Aging, U01DK123013 from the National Institute 
+of Diabetes and Digestive and Kidney Diseases, and R01HL136685 from 
+the NHLBI, as well as the Melvyn Rubenfire Professorship in Preventive 
+Cardiology. Jonathan B. Moody, Alexis Poitrasson-Rivière, Jennifer M. 
+Renaud, Edward P. Ficaro, and Venkatesh L. Murthy are supported by 
+grant R44HL178315 from the National Heart, Lung, and Blood Institute. 
+This is an observational study, and informed consent was waived under 
+an exemption from the University of Michigan Institutional Review Board.
+We acknowledge the Regents of the University of Michigan for the use of 
+deidentified clinical data for this study. This research has been conducted 
+using the UK Biobank Resource under application number 234540.
+Author Affiliations
+ 1 INVIA, Ann Arbor, MI, USA
+ 2 Department of Biomedical Informatics, Biostatistics, and Medical 
+Epidemiology, University of Missouri, Columbia, MO, USA
+ 3 Department of Cardiology, University of Missouri, Columbia, MO, USA
+ 4 Houston Methodist DeBakey Heart and Vascular Center, Houston, TX, 
+USA
+ 5 Department of Internal Medicine, Division of Cardiovascular 
+Medicine, University of Michigan, Ann Arbor, USA
+ 6 VA Ann Arbor Healthcare System, Ann Arbor, MI, USA
+References
+ 1.  Cairns C, Kang K. National hospital ambulatory medical care 
+survey: 2021 emergency department summary tables. 2021 
+( https: //ftp.cdc.gov /p ub/H ealth_Statistics /N CHS /D ataset_
+Documentation /NHAMCS /doc21-ed-508.pdf ).
+ 2.  Santo L, Kang K. National hospital ambulatory medical care sur -
+vey: 2019 national summary tables. National Center for Health 
+Statistics (U.S.). January 20, 2023 ( https://stacks.cdc.gov/view/
+cdc/123251).
+ 3.  Gulati M, Levy PD, Mukherjee D, et  al. 2021 AHA/ACC/ASE/
+CHEST/SAEM/SCCT/SCMR guideline for the evaluation and 
+diagnosis of chest pain. J Am Coll Cardiol 2021;78:e187-e285. 
+DOI: 10 .1016 /j .jacc .2021 .07 .053. 
+ 4.  Siontis KC, Noseworthy PA, Attia ZI, Friedman PA. Artificial intel -
+ligence-enhanced electrocardiography in cardiovascular disease 
+management. Nat Rev Cardiol 2021;18:465-478. DOI: 10 .1038 /
+s41569 -020 -00503 -2. 
+ 5.  Li J, Aguirre AD, Junior VM, et  al. An electrocardiogram founda -
+tion model built on over 10 million recordings. NEJM AI 2025;2(7). 
+DOI: 10 .1056 /AIoa2401033. 
+ 6.  Schindler TH, Schelbert HR, Quercioli A, Dilsizian V. Cardiac PET 
+imaging for the detection and monitoring of coronary artery dis -
+ease and microvascular health. J Am Coll Cardiol Img 2010;3:623-
+640. DOI: 10 .1016 /j .jcmg .2010 .04 .007. 
+ 7 .  Del Buono MG, Montone RA, Camilli M, et al. Coronary microvas -
+cular dysfunction across the spectrum of cardiovascular diseases. 
+J Am Coll Cardiol 2021;78:1352-1371. DOI: 10 .1016 /j .jacc .2021 
+. 07 .0 4 2. 
+ 8.  Kelshiker MA, Seligman H, Howard JP, et al. Coronary flow reserve 
+and cardiovascular outcomes: a systematic review and meta-anal -
+ysis. Eur Heart J 2022;43:1582-1593. DOI: 10 .1093 /eurheartj /
+ehab775. 
+ 9.  Schindler TH, Dilsizian V. Coronary microvascular dysfunc -
+tion: clinical considerations and noninvasive diagnosis. JACC: 
+Cardiovascular Imaging 2020;13:140-155. DOI: 10 .1016 /j .jcmg 
+.2018 .11 .036. 
+ 10.  Gdowski MA, Murthy VL, Doering M, Monroy-Gonzalez AG, 
+Slart R, Brown DL. Association of isolated coronary microvas -
+cular dysfunction with mortality and major adverse cardiac 
+events: a systematic review and meta-analysis of aggregate data. 
+J Am Heart Assoc 2020;9:e014954. DOI: 10 .1161 /JAHA .119 
+.014954. 
+ 11.  Sanghani R, Al-Mallah MH, Thompson R. Challenges and strat -
+egies to enable access to cardiac positron emission tomography 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 15
+in different parts of the world: the North American perspective. 
+J Nucl Cardiol 2024;31:101790. DOI: 10 .1016 /j .nuclcard .2023 
+.101790. 
+ 12.  Krishnan R, Rajpurkar P, Topol EJ. Self-supervised learning in 
+medicine and healthcare. Nat Biomed Eng 2022;6:1346-1352. 
+DOI: 10 .1038 /s41551 -022 -00914 -1. 
+ 13.  Bommasani R, Hudson DA, Adeli E, et  al. On the opportuni -
+ties and risks of foundation models. July 12, 2022 ( h t t p s : //d o i .
+org/10.48550/arXiv.2108.07258). Preprint.
+ 14.  Zhou Y, Chia MA, Wagner SK, et  al. A foundation model for 
+generalizable disease detection from retinal images. Nature 
+2023;622:156-163. DOI: 10 .1038 /s41586 -023 -06555 -x. 
+ 15.  Raffel C, Shazeer N, Roberts A, et al. Exploring the limits of trans -
+fer learning with a unified text-to-text transformer. J Mach Learn 
+Res 2020;21:1-67 . 
+ 16.  Bao H, Dong L, Piao S, Wei F. BEiT: BERT pre-training of image 
+transformers. September 3, 2022 ( https:/ /doi.org/10.48550/
+arXiv.2106.08254). Preprint.
+ 17 .  Vaswani A, Shazeer N, Parmar N, et  al. Attention is all you need. 
+In: Guyon I, Von Luxburg U, Bengio S, Wallach H, Fergus R, 
+Vishwanathan S, Garnett R, eds. Advances in Neural Information 
+Processing Systems. NeurIPS 30, 2017 ( https://proceedings.
+neurips.cc /p aper /2 017/h ash /3 f5ee243547dee91f bd053c -
+1c4a845aa-Abstract.html ).
+ 18.  Chowdhery A, Narang S, Devlin J, et  al. PaLM: scaling language 
+modeling with pathways. J Mach Learn Res 2023;24:11324-11436 
+(http://jmlr.org/papers/v24/22- 1144.html)
+ 19.  Natarajan A, Chang Y, Mariani S, et  al. A wide and deep trans -
+former neural network for 12-lead ECG classification. Comput 
+Cardiol 2020;47:1-4. DOI: 10 .22489 /CinC .2020 .107.
+ 20.  Vaid A, Jiang J, Sawant A, et  al. A foundational vision transformer 
+improves diagnostic performance for electrocardiograms. NPJ 
+Digit Med 2023;6:108. DOI: 10 .1038 /s417 46 -023 -00840 -9. 
+ 21.  Dosovitskiy A, Beyer L, Kolesnikov A, et  al. An image is worth 
+16×16 words: transformers for image recognition at scale. June 3, 
+2021 ( https://doi.org/10.48550/arXiv.2010.11929). Preprint.
+ 22.  Gow B, Pollard T, Nathanson LA, et al. MIMIC-IV-ECG: diagnostic 
+electrocardiogram matched subset (1.0). PhysioNet. September 15, 
+2023 ( https://physionet.org /content/mimic-iv-ecg /1.0/).
+ 23.  Johnson AEW, Bulgarelli L, Shen L, et al. MIMIC-IV, a freely acces -
+sible electronic health record dataset. Sci Data 2023;10:1. DOI: 10 
+.1038 /s41597 -022 -01899 -x. 
+ 24.  Wagner P, Strodthoff N, Bousseljot R-D, et al. PTB-XL, a large pub -
+licly available electrocardiography dataset. Sci Data 2020;7:154. 
+DOI: 10 .1038 /s41597 -020 -0495 -6. 
+ 25.  Wagner P, Strodthoff N, Bousseljot R-D, Samek W, Schaeffter T. 
+PTB-XL, a large publicly available electrocardiography dataset. 
+PhysioNet. November 9, 2022 ( https://physionet.org /content/
+ptb-xl/1.0.3/).
+ 26.  Sudlow C, Gallacher J, Allen N, et  al. UK Biobank: an open access 
+resource for identifying the causes of a wide range of complex dis -
+eases of middle and old age. PLoS Med 2015;12:e1001779. DOI: 
+10 .1371 /journal .pmed .1001779. 
+ 27 .  Dilsizian V, Bacharach SL, Beanlands RS, et  al. ASNC imaging 
+guidelines/SNMMI procedure standard for positron emission 
+tomography (PET) nuclear cardiology procedures. J Nucl Cardiol 
+2016;23:1187-1226. DOI: 10 .1007 /s12350 -016 -0522 -3. 
+ 28.  Murthy VL, Bateman TM, Beanlands RS, et  al. Clinical quantifi -
+cation of myocardial blood flow using PET: joint position paper of 
+the SNMMI cardiovascular council and the ASNC. J Nucl Cardiol 
+2018;25:269-297. DOI: 10 .1007 /s12350 -017 -1110 -x. 
+ 29.  Bateman TM, Heller GV, Beanlands R, et  al. Practical guide for 
+interpreting and reporting cardiac PET measurements of myo -
+cardial blood flow: an information statement from the American 
+Society of Nuclear Cardiology, and the Society of Nuclear Medicine 
+and Molecular Imaging. J Nucl Cardiol 2021;28:768-787 . DOI: 10 
+.1007 /s12350 -021 -02552 - 7. 
+ 30.  Arida-Moody L, Moody JB, Renaud JM, et  al. Effects of two 
+patient-specific dosing protocols on measurement of myocardial 
+blood flow with 3D 82Rb cardiac PET. Eur J Nucl Med Mol Imaging 
+2021;48:3835-3846. DOI: 10 .1007 /s00259 -021 -05385 -1. 
+ 31.  Dorbala S, Ananthasubramaniam K, Armstrong IS, et  al. Single 
+photon emission computed tomography (SPECT) myocardial perfu -
+sion imaging guidelines: instrumentation, acquisition, processing, 
+and interpretation. J Nucl Cardiol 2018;25:1784-1846. DOI: 10 
+.1007 /s12350 -018 -1283 -y. 
+ 32.  Hagio T, Poitrasson-Rivière A, Moody JB, et  al. “Virtual” atten -
+uation correction: improving stress myocardial perfusion SPECT 
+imaging using deep learning. Eur J Nucl Med Mol Imaging 
+2022;49:3140-3149. DOI: 10 .1007 /s00259 -022 -05735 -7. 
+ 33.  Ficaro EP, Lee BC, Kritzman JN, Corbett JR. Corridor4DM: the 
+Michigan method for quantitative nuclear cardiology. J Nucl 
+Cardiol 2007;14:455-465. DOI: 10 .1016 /j .nuclcard .2007 .06 .006. 
+ 34.  Slomka PJ, Nishina H, Berman DS, et al. Automated quantification 
+of myocardial perfusion SPECT using simplified normal limits. J 
+Nucl Cardiol 2005;12:66-77 . DOI: 10 .1016 /j .nuclcard .2004 .10 
+.006. 
+ 35.  Lortie M, Beanlands RSB, Yoshinaga K, Klein R, Dasilva JN, 
+DeKemp RA. Quantification of myocardial blood flow with 82Rb 
+dynamic PET imaging. Eur J Nucl Med Mol Imaging 2007;34:1765-
+1774. DOI: 10 .1007 /s00259 -007 -0478 -2. 
+ 36.  Moody JB, Murthy VL, Lee BC, Corbett JR, Ficaro EP. Variance 
+estimation for myocardial blood flow by dynamic PET. IEEE Trans 
+Med Imaging 2015;34:2343-2353. DOI: 10 .1109 /TMI .2015 
+.2432678. 
+ 37 .  Renaud JM, Poitrasson-Rivière A, Moody JB, Hagio T, Ficaro EP, 
+Murthy VL. Improved diagnostic accuracy for coronary artery dis -
+ease detection with quantitative 3D 82Rb PET myocardial perfusion 
+imaging. Eur J Nucl Med Mol Imaging 2023;51:147-158. DOI: 10 
+.1007 /s00259 -023 -06414 -x. 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 16
+ 38.  Dorbala S, Vangala D, Sampson U, Limaye A, Kwong R, Di Carli 
+MF. Value of vasodilator left ventricular ejection fraction reserve in 
+evaluating the magnitude of myocardium at risk and the extent of 
+angiographic coronary artery disease: a 82Rb PET/CT study. J Nucl 
+Med 2007;48:349-358. 
+ 39.  Petersen SE, Matthews PM, Francis JM, et al. UK Biobank’s cardio -
+vascular magnetic resonance protocol. J Cardiovasc Magn Reson 
+2016;18:8. DOI: 10 .1186 /s12968 -016 -0227 -4. 
+ 40.  Bai W, Suzuki H, Huang J, et al. A population-based phenome-wide 
+association study of cardiac and aortic structure and function. Nat 
+Med 2020;26:1654-1662. DOI: 10 .1038 /s41591 -020 -1009 -y. 
+ 41.  Nakazato R, Berman DS, Dey D, et  al. Automated quantitative 
+Rb-82 3D PET/CT myocardial perfusion imaging: normal limits 
+and correlation with invasive coronary angiography. J Nucl Cardiol 
+2012;19:265-276. DOI: 10 .1007 /s12350 -011 -9496 -3. 
+ 42.  Attia ZI, Kapa S, Lopez-Jimenez F, et al. Screening for cardiac con -
+tractile dysfunction using an artificial intelligence–enabled electro -
+cardiogram. Nat Med 2019;25:70-74. DOI: 10 .1038 /s41591 -018 
+-0240 -2. 
+ 43.  Ba JL, Kiros JR, Hinton GE. Layer normalization. July 21, 2016 
+(https://doi.org/10.48550/arXiv.1607.06450). Preprint.
+ 44.  Hendrycks D, Gimpel K. Gaussian error linear units (GELUs). June 
+6, 2023 ( https://doi.org/10.48550/arXiv.1606.08415). Preprint.
+ 45.  Salinet JL, Luppi Silva O. Chapter 2 — ECG signal acquisition sys -
+tems. In: do Vale Madeiro JP, Cortez PC, da Silva Monteiro Filho 
+JM, Brayner ARA, eds. Developments and Applications for ECG 
+Signal Processing. Academic Press, 2019:29-51 ( https://www.sci -
+encedirect.com /science/article/pii/B9780128140352000086).
+ 46.  Paszke A, Gross S, Massa F, et  al. PyTorch: an imperative style, 
+high-performance deep learning library. Advances in neural 
+information processing systems. In: Wallach H, Larochelle H, 
+Beygelzimer A, d’Alché-Buc F, Fox E, Garnett R, eds. Proceedings 
+of the Advances in Neural Information Processing Systems 32 
+(NeurIPS 2019). Vancouver, Canada: NeurIPS, 2019:32 ( https://
+proceedings.neurips.cc /paper_files /paper /2019/h ash /b dbca -
+288fee7f92f2bfa9f7012727740-Abstract.html ).
+ 47 .  Kaiser W, Findeis M. Artifact processing during exercise test -
+ing. J Electrocardiol 1999;32:212-219. DOI: 10 .1016 /s0022 
+-0736(99)90083 -3. 
+ 48.  Kligfield P, Gettes LS, Bailey JJ, et  al. Recommendations for the 
+standardization and interpretation of the electrocardiogram: part 
+I: the electrocardiogram and its technology: a scientific statement 
+from the American Heart Association Electrocardiography and 
+Arrhythmias Committee, Council on Clinical Cardiology; the 
+American College of Cardiology Foundation; and the Heart Rhythm 
+Society: endorsed by the International Society for Computerized 
+Electrocardiology. J Am Coll Cardiol 2007;49:1109-1127 . DOI: 
+10 .1016 /j .jacc .2007 .01 .024. 
+ 49.  Zerveas G, Jayaraman S, Patel D, Bhamidipaty A, Eickhoff C. A 
+transformer-based framework for multivariate time series rep -
+resentation learning. In: KDD ’21:Proceedings of the 27th ACM 
+SIGKDD Conference on Knowledge Discovery & Data Mining. 
+New York, NY: Association for Computing Machinery, 2021:2114-
+2124 ( https://dl.acm.org /doi/10.1145/34 47548.3467401).
+ 50.  Xie Z, Zhang Z, Cao Y, et  al. SimMIM: a simple framework 
+for masked image modeling. In: Proceedings of the IEEE/CVF 
+Conference on Computer Vision and Pattern Recognition (CVPR). 
+IEEE: 2022:9653-9663 ( https://openaccess.thecvf.com /con-
+tent/CVPR2022 /html /Xie_SimMIM_A_Simple_Framework_for_
+Masked_Image_Modeling_CVPR_2022_paper.html ).
+ 51.  He K, Chen X, Xie S, Li Y, Dollár P, Girshick R. Masked autoen -
+coders are scalable vision learners. In: Proceedings of the IEEE/
+CVF Conference on Computer Vision and Pattern Recognition 
+(CVPR). 2022:16000- 16009 ( https://openaccess.thecvf.com /con-
+tent/CVPR2022 /html/He_Masked_Autoencoders_Are_Scalable_
+Vision_Learners_CVPR_2022_paper.html ).
+ 52.  Kingma DP, Ba J. Adam: a method for stochastic optimization. 
+December 22, 2014 ( https://doi.org/10.48550/arXiv.1412.6980). 
+Preprint.
+ 53.  Loshchilov I, Hutter F. SGDR: stochastic gradient descent with 
+warm restarts. August 13, 2017 ( https:/ /doi.org/10.48550/
+arXiv.1608.03983). Preprint.
+ 54.  Steiner A, Kolesnikov A, Zhai X, Wightman R, Uszkoreit J, Beyer 
+L. How to train your ViT? Data, augmentation, and regularization 
+in vision transformers. June 18, 2022 ( https:/ /doi.org/10.48550/
+arXiv.2106.10270). Preprint.
+ 55.  Szegedy C, Vanhoucke V, Ioffe S, Shlens J, Wojna Z. Rethinking 
+the inception architecture for computer vision. 2016 IEEE 
+Conference on Computer Vision and Pattern Recognition (CVPR). 
+Las Vegas, NV, USA: IEEE, 2016:2818-2826. DOI: 10 .1109 /
+CVPR  .2016 .308.
+ 56.  Müller R, Kornblith S, Hinton GE. When does label smoothing 
+help? In: Wallach H, Larochelle H, Beygelzimer A, d’Alché-Buc 
+F, Fox E, Garnett R, eds. Proceedings of the Advances in Neural 
+Information Processing Systems 32 (NeurIPS 2019). NeurIPS, 
+2019 ( https://proceedings.neurips.cc /paper_files/paper/2019/
+hash/f1748d6b0fd9d439f71450117eba2725-Abstract.html).
+ 57 .  Austin PC, Steyerberg EW. The integrated calibration index (ICI) 
+and related metrics for quantifying the calibration of logistic 
+regression models. Stat Med 2019;38:4051-4065. DOI: 10 .1002 
+/sim .8281. 
+ 58.  Wang Y, Huang H, Rudin C, Shaposhnik Y. Understanding how 
+dimension reduction tools work: an empirical approach to decipher -
+ing t-SNE, UMAP, TriMap, and PaCMAP for data visualization. J 
+Mach Learn Res 2021;22:1-73.
+ 59.  Wang Y, Sun Y, Huang H, Rudin C. Dimension reduction with locally 
+adjusted graphs. Proc AAAI Conf Artif Intell 2025;39:21357-
+21365. DOI: 10 .1609 /aaai .v39i20 .35436.
+ 60.  DeLong ER, DeLong DM, Clarke-Pearson DL. Comparing the 
+areas under two or more correlated receiver operating character -
+istic curves: a nonparametric approach. Biometrics 1988;44:837-
+845. DOI: 1 0 . 2 3 07 / 2 531 59 5. 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 17
+ 61.  McNemar Q. Note on the sampling error of the difference between 
+correlated proportions or percentages. Psychometrika 1947;12:153-
+157 . DOI: 10 .1007 /BF02295996. 
+ 62.  Leisenring W, Alonzo T, Pepe MS. Comparisons of predictive values 
+of binary medical diagnostic tests for paired designs. Biometrics 
+2000;56:345-351. DOI: 10 .1111 /j .0006 -341x .2000 .00345 .x. 
+ 63.  Strodthoff N, Wagner P, Schaeffter T, Samek W. Deep learning 
+for ECG analysis: benchmarks and insights from PTB-XL. IEEE J 
+Biomed Health Inform 2021;25:1519-1528. DOI: 10 .1109 /JBHI 
+.2020 .3022989. 
+ 64.  Bjerkén LV, Rønborg SN, Jensen MT, Ørting SN, Nielsen OW. 
+Artificial intelligence enabled ECG screening for left ventric -
+ular systolic dysfunction: a systematic review. Heart Fail Rev 
+2023;28:419-430. DOI: 10 .1007 /s10741 -022 -10283 -1. 
+ 65.  Starc V, Leban MA, Sinigoj P, et  al. Can functional cardiac 
+age be predicted from the ECG in a normal healthy popula -
+tion? In: Computing in Cardiology 2012, CinC 2012. IEEE, 
+2012;39:100-104.
+ 66.  Ball RL, Feiveson AH, Schlegel TT, Starc V, Dabney AR. Predicting 
+“heart age” using electrocardiography. J Pers Med 2014;4:65-78. 
+DOI: 10 .3390 /jpm4010065. 
+ 67 .  Attia ZI, Friedman PA, Noseworthy PA, et  al. Age and sex esti -
+mation using artificial intelligence from standard 12-lead ECGs. 
+Circ Arrhythm Electrophysiol 2019;12:e007284. DOI: 10 .1161 /
+CIRCEP .119 .007284. 
+ 68.  Pastika L, Sau A, Patlatzoglou K, et  al. Artificial intelligence-en -
+hanced electrocardiography derived body mass index as a predictor 
+of future cardiometabolic disease. NPJ Digit Med 2024;7:167 . DOI: 
+10 .1038 /s417 46 -024 -01170 -0. 
+ 69.  Ansari MY, Qaraqe M, Charafeddine F, Serpedin E, Righetti R, 
+Qaraqe K. Estimating age and gender from electrocardiogram sig -
+nals: a comprehensive review of the past decade. Artif Intell Med 
+2023;146:102690. DOI: 10 .1016 /j .artmed .2023 .102690. 
+ 70.  Moody JB, Poitrasson-Rivière A, Hagio T, et  al. Added value 
+of myocardial blood flow using 18F-flurpiridaz PET to diagnose 
+coronary artery disease: the flurpiridaz 301 trial. J Nucl Cardio 
+2021;28:2313-2329. DOI: 10 .1007 /s12350 -020 -02034 -2. 
+ 71.  Murthy VL, Naya M, Foster CR, et  al. Improved cardiac risk 
+assessment with noninvasive measures of coronary flow 
+reserve. Circulation 2011;124:2215-2224. DOI: 10 .1161 /
+CIRCULATIONAHA  .111 .050427. 
+ 72.  Tamarappoo BK, Ling LF, Cerqueira M, Hachamovitch R. 
+Independent prognostic value of left ventricular contractile reserve 
+and chronotropic response in patients with reduced left ventricu -
+lar ejection fraction undergoing vasodilator stress myocardial 
+perfusion imaging with Rb-82 positron emission tomography. Eur 
+Heart J Cardiovasc Imaging 2018;19:442-449. DOI: 10 .1093 /ehjci 
+/jex157. 
+ 73.  Ericsson L, Gouk H, Loy CC, Hospedales TM. Self-supervised rep -
+resentation learning: introduction, advances, and challenges. IEEE 
+Signal Process Mag 2022;39:42-62. DOI: 10 .1109 /MSP .2021 
+.3134634.
+ 74.  Ahmad A, Shelly-Cohen M, Corban MT, et  al. Machine learning 
+aids clinical decision-making in patients presenting with angina 
+and non-obstructive coronary artery disease. Eur Heart J Digital 
+Health 2021;2:597-605. DOI: 10 .1093 /ehjdh /ztab084. 
+ 75.  Alahdab F, Saad MB, Ahmed AI, et al. Development and validation 
+of a machine learning model to predict myocardial blood flow and 
+clinical outcomes from patients’ electrocardiograms. Cell Rep Med 
+2024;5:101746. DOI: 10 .1016 /j .xcrm .2024 .101746. 
+ 76.  McKeen K, Oliva L, Masood S, Toma A, Rubin B, Wang B. ECG-FM: 
+an open electrocardiogram foundation model. August 9, 2024 
+(https://doi.org/10.48550/arXiv.2408.05178). Preprint.
+ 77 .  Nolin-Lapalme A, Sowa A, Delfrate J, et al. Foundation  models for gen-
+eralizable electrocardiogram interpretation: comparison of super -
+vised and self-supervised electrocardiogram foundation models. 
+March 5, 2025 ( https://doi.org/10.1101/2025.03.02.25322575). 
+Preprint.
+ 78.  Sangha V, Mortazavi BJ, Haimovich AD, et al. Automated multi -
+label diagnosis on electrocardiographic images and signals. Nat 
+Commun 2022;13:1583. DOI: 10 .1038 /s41467 -022 -29153 -3. 
+ 79.  Duong SQ, Vaid A, My VTH, et al. Quantitative prediction of right 
+ventricular size and function from the ECG. J Am Heart Assoc 
+2024;13:e031671. DOI: 10 .1161 /JAHA .123 .031671. 
+ 80.  Sara JD, Widmer RJ, Matsuzawa Y, Lennon RJ, Lerman LO, Lerman 
+A. Prevalence of coronary microvascular dysfunction among 
+patients with chest pain and nonobstructive coronary artery dis -
+ease. JACC Cardiolvasc Interv 2015;8:1445-1453. DOI: 10 .1016 /j 
+.jcin .2015 .06 .017. 
+ 81.  Masi S, Rizzoni D, Taddei S, et  al. Assessment and pathophysiol -
+ogy of microvascular disease: recent progress and clinical implica -
+tions. Eur Heart J 2021;42:2590-2604. DOI: 10 .1093 /eurheartj /
+ehaa857. 
+ 82.  Jespersen L, Hvelplund A, Abildstrøm SZ, et  al. Stable angina pec -
+toris with no obstructive coronary artery disease is associated with 
+increased risks of major adverse cardiovascular events. Eur Heart J 
+2012;33:734-744. DOI: 10 .1093 /eurheartj /ehr331. 
+ 83.  Ong P, Safdar B, Seitz A, Hubert A, Beltrame JF, Prescott 
+E. Diagnosis of coronary microvascular dysfunction in the  
+clinic. Cardiovasc Res 2020;116:841-855. DOI: 10 .1093 /cvr /
+cvz339. 
+ 84.  Feher A, Sinusas AJ. Quantitative assessment of coronary micro -
+vascular function: dynamic single-photon emission computed 
+tomography, positron emission tomography, ultrasound, computed 
+tomography, and magnetic resonance imaging. Circ Cardiovasc 
+Imaging 2017;10:e006427 . DOI: 10 .1161 /CIRCIMAGING .117 
+.006427. 
+ 85.  Arbelo E, Protonotarios A, Gimeno JR, et  al. 2023 ESC guidelines 
+for the management of cardiomyopathies: developed by the task 
+force on the management of cardiomyopathies of the European 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.
+NEJM AI 18
+Society of Cardiology (ESC). Eur Heart J 2023;44:3503-3626. 
+DOI: 10 .1093 /eurheartj /ehad194. 
+ 86.  Delgado V, Ajmone Marsan N, de Waha S, et  al. 2023 ESC guide -
+lines for the management of endocarditis: developed by the task 
+force on the management of endocarditis of the European Society 
+of Cardiology (ESC) endorsed by the European Association for 
+Cardio-Thoracic Surgery (EACTS) and the European Association 
+of Nuclear Medicine (EANM). Eur Heart J 2023;44:3948-4042. 
+DOI: 10 .1093 /eurheartj /ehad193. 
+ 87 .  Virani SS, Newby LK, Arnold SV, et  al. 2023 AHA/ACC/ACCP/
+ASPC/NLA/PCNA guideline for the management of patients with 
+chronic coronary disease. J Am Coll Cardiol 2023;82:833-955. 
+DOI: 10 .1016 /j .jacc .2023 .04 .003. 
+ 88.  Lima RSL, Watson DD, Goode AR, et al. Incremental value of com -
+bined perfusion and function over perfusion alone by gated SPECT 
+myocardial perfusion imaging for detection of severe three-vessel 
+coronary artery disease. J Am Coll Cardiol 2003;42:64-70. DOI: 
+10 .1016 /s0735 -1097(03)00562 -x. 
+ 89.  Gould KL, Johnson NP, Bateman TM, et al. Anatomic versus physi -
+ologic assessment of coronary artery disease. Role of coronary flow 
+reserve, fractional flow reserve, and positron emission tomography 
+imaging in revascularization decision-making. J Am Coll Cardiol 
+2013;62:1639-1653. DOI: 10 .1016 /j .jacc .2013 .07 .076. 
+ 90.  Patel KK, Singh A, Qarajeh R, et  al. Prevalence of balanced isch -
+emia on PET relative perfusion imaging among patients with high-
+risk coronary artery disease. J Nucl Cardiol 2024;34:101836. DOI: 
+10 .1016 /j .nuclcard .2024 .101836. 
+ 91.  Kajander S, Joutsiniemi E, Saraste M, et  al. Clinical value of abso -
+lute quantification of myocardial perfusion with 15O-water in cor -
+onary artery disease. Circ Cardiovasc Imaging 2011;4:678-684. 
+DOI: 10 .1161 /CIRCIMAGING .110 .960732. 
+ 92.  Ziadi MC, deKemp RA, Williams K, et  al. Does quantification 
+of myocardial flow reserve using rubidium-82 positron emission 
+tomography facilitate detection of multivessel coronary artery dis -
+ease? J Nucl Cardiol 2012;19:670-680. DOI: 10 .1007 /s12350 -011 
+-9506 -5. 
+ 93.  Poitrasson-Rivière A, Moody JB, Renaud JM, et al. Integrated myo -
+cardial flow reserve (iMFR) assessment: optimized PET blood flow 
+quantification for diagnosis of coronary artery disease. Eur J Nucl 
+Med Mol Imaging 2023;51:136-146. DOI: 10 .1007 /s00259 -023 
+-06455 -2. 
+ 94.  Moody JB, Poitrasson-Rivière A, Renaud JM, et al. Integrated myo -
+cardial flow reserve (iMFR) assessment: diffuse atherosclerosis 
+and microvascular dysfunction are more strongly associated with 
+mortality than focally impaired perfusion. Eur J Nucl Med Mol 
+Imaging 2023;51:123-135. DOI: 10 .1007 /s00259 -023 -06448 -1. 
+NEJM AI is produced by NEJM Group, a division of the Massachusetts Medical Society.
+Downloaded from ai.nejm.org on November 25, 2026.

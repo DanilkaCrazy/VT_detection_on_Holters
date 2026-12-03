@@ -1,0 +1,108 @@
+{
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.7658451540129525,
+      "val_auprc": 0.7949677256953602
+    },
+    {
+      "epoch": 2,
+      "loss": 0.6476222089831791,
+      "val_auprc": 0.7840049036422323
+    },
+    {
+      "epoch": 3,
+      "loss": 0.598733275537453,
+      "val_auprc": 0.8488685301518264
+    },
+    {
+      "epoch": 4,
+      "loss": 0.5420832678912177,
+      "val_auprc": 0.8942199143523109
+    },
+    {
+      "epoch": 5,
+      "loss": 0.5421380556765056,
+      "val_auprc": 0.8910467419596466
+    },
+    {
+      "epoch": 6,
+      "loss": 0.5096705406904221,
+      "val_auprc": 0.8756298116445609
+    },
+    {
+      "epoch": 7,
+      "loss": 0.5377630733308338,
+      "val_auprc": 0.8925345195793584
+    },
+    {
+      "epoch": 8,
+      "loss": 0.4760372380297335,
+      "val_auprc": 0.9119993350385509
+    }
+  ],
+  "temperature": 0.6191362510988073,
+  "val_auprc": 0.9119993350385509,
+  "val_ece_raw": 0.13298487578603357,
+  "val_ece_calibrated": 0.0868491176092489,
+  "precision_at_0.9": 1.0,
+  "recall_at_0.9": 0.3333333333333333,
+  "max_val_probability": 0.9897511601448059,
+  "held_out": [
+    {
+      "record_id": "210",
+      "truth": 2,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 360,
+      "mean_probability": 0.08962878711366405,
+      "max_probability": 0.9113035202026367,
+      "n_above_tau": 1
+    },
+    {
+      "record_id": "221",
+      "truth": 2,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 360,
+      "mean_probability": 0.17498280280269682,
+      "max_probability": 0.6834423542022705,
+      "n_above_tau": 0
+    },
+    {
+      "record_id": "605",
+      "truth": 1,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 419,
+      "mean_probability": 0.030385738087546854,
+      "max_probability": 0.5713026523590088,
+      "n_above_tau": 0
+    },
+    {
+      "record_id": "612",
+      "truth": 1,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 419,
+      "mean_probability": 0.08189585983090832,
+      "max_probability": 0.5511004328727722,
+      "n_above_tau": 0
+    },
+    {
+      "record_id": "x_233",
+      "truth": 2,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 119,
+      "mean_probability": 0.03729916389389824,
+      "max_probability": 0.14602042734622955,
+      "n_above_tau": 0
+    }
+  ]
+}

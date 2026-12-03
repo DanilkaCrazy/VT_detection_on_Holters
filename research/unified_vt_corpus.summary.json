@@ -1,0 +1,41 @@
+{
+  "records": 122721,
+  "by_dataset": {
+    "vfdb": 93,
+    "mitbih": 64,
+    "chapman": 87973,
+    "cpsc2018": 7359,
+    "cpsc2018_extra": 6058,
+    "ptbxl": 21174
+  },
+  "by_label": {
+    "VT": 158,
+    "AF": 4668,
+    "OTHER": 51411,
+    "SB": 17241,
+    "AFL": 8187,
+    "NSR": 25795,
+    "ST": 8383,
+    "PVC": 302,
+    "BBB": 1984,
+    "BIGEMINY": 110,
+    "SVT": 778,
+    "SA": 3333,
+    "VF": 69,
+    "VFL": 8,
+    "PACED": 294
+  },
+  "by_annotation_level": {
+    "event": 157,
+    "record": 71153,
+    "unknown": 51411
+  },
+  "VT_total": 158,
+  "VT_by_dataset": {
+    "vfdb": 93,
+    "mitbih": 64,
+    "cpsc2018_extra": 1
+  },
+  "VT_event_level": 157,
+  "ontology_version": "1.2"
+}

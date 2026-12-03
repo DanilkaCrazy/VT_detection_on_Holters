@@ -1,0 +1,15 @@
+[
+  {
+    "event_id": "VT_000001",
+    "record_id": "605",
+    "start_time": 1640.0,
+    "end_time": 1950.0,
+    "duration_seconds": 310.0,
+    "max_probability": 0.9997503161430359,
+    "mean_probability": 0.8512736915564928,
+    "quality_status": "reviewed",
+    "model_version": "vt_holter_v1",
+    "review_status": "pending",
+    "onset_uncertain": true
+  }
+]

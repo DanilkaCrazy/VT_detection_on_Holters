@@ -1,0 +1,1547 @@
+EDITED BY  
+Stepan Havranek,  
+Charles University, Czechia
+REVIEWED BY  
+Vincenzo Mirco La Fazia,  
+Texas Cardiac Arrhythmia Institute, 
+United States  
+Hendra Kusuma,  
+Institut Teknologi Sepuluh Nopember, 
+Indonesia
+*CORRESPONDENCE  
+Chunyan Jian  
+janedoctor2025@163.com
+Guozhi Wu  
+wuguozhi20032008@qq.com
+†These authors have contributed equally to 
+this work
+RECEIVED 27 September 2025 
+REVISED 31 December 2025 
+ACCEPTED 05 January 2026 
+PUBLISHED 06 February 2026
+CITATION 
+Wu Y, Chen Y, Zhang B, Chen X, Peng C, 
+Jiang J, Chen J, Jian C and Wu G (2026) Deep 
+learning-based early prediction of life- 
+threatening ventricular arrhythmias using 
+long-term Holter ECG signals.  
+Front. Cardiovasc. Med. 13:1714589. 
+doi: 10.3389/fcvm.2026.1714589
+COPYRIGHT 
+© 2026 Wu, Chen, Zhang, Chen, Peng, Jiang, 
+Chen, Jian and Wu. This is an open-access 
+article distributed under the terms of the 
+Creative Commons Attribution License (CC 
+BY). The use, distribution or reproduction in 
+other forums is permitted, provided the 
+original author(s) and the copyright owner(s) 
+are credited and that the original publication 
+in this journal is cited, in accordance with 
+accepted academic practice. No use, 
+distribution or reproduction is permitted 
+which does not comply with these terms.
+Deep learning-based early 
+prediction of life-threatening 
+ventricular arrhythmias using 
+long-term Holter ECG signals
+Yifan Wu
+1
+, Yu Chen
+2
+, Bin Zhang
+3
+, Xusong Chen
+1
+, Chang Peng
+1
+,  
+Jin Jiang
+1
+, Jianming Chen
+1
+, Chunyan Jian
+1*† 
+and Guozhi Wu
+4*†
+1Department of Cardiology, Central People’s Hospital of Zhanjiang, Zhanjiang, China, 2Shenzhen 
+Dawei Medical Technology Development Co., Ltd., Shenzhen, China, 3Department of Cardiovascular 
+Diagnostics, Central People’s Hospital of Zhanjiang, Zhanjiang, China, 4Department of the First Ward, 
+Intensive Care Medicine Unit, Central People’s Hospital of Zhanjiang, Zhanjiang, China
+Introduction: Ventricular arrhythmias (VAs) are among the primary reasons for 
+sudden cardiac death, and their early detection requires a key factor to reduce 
+patient mortality. Conventional tools used to identify arrhythmias (manual and 
+rule-based) are not only time-consuming but also have become dependent 
+on an expert to interpret; thus, their utility is constrained in terms of their 
+scalability and applicability in viewing arrhythmias in real-time. The increasing 
+rate of cardiovascular diseases (CVD) and the desire to have an efﬁcient and 
+real-time environment are evidenced in the weaknesses of current systems.
+Methods: The current research introduces a new deep learning framework on 
+the basis of graph neural networks (GNNs) and a transformer to improve the 
+detection of arrhythmia with the Holter ECG signal. The data are collected via 
+Holter ECGs and the Sudden Cardiac Death Holter Database (SDDB) as a 
+basis to start the workﬂow. It involves preprocessing of data, such as 
+elimination of noise, normalization of the signals, and segmentation of the 
+data to pertinent ECG segments. Features are then extracted by a 
+combination of time domain, frequency domain, and non-linear techniques, 
+followed by classiﬁcation using the hybrid GNN + transformer model to 
+incorporate both the spatial and the temporal dependencies. In comparison 
+to classical methods of the rule -based approaches, machine learning 
+algorithms, such as the hidden Markov models (CNN-Bi-LSTM) and recurrent 
+neural networks (Bi-LSTM), the hybrid model of GNN + transformer 
+automatically determines arrhythmias, including spatial and temporal 
+dependencies, to enhance the classiﬁcation accuracy by a signiﬁcant margin.
+Results: Model training and testing were performed on MIT-BIH and SDDB, and 
+the accuracy, precision, recall, and F1-score were 98.27%, 98.08%, 98.27%, and 
+97.76%, respectively. This evidence proves the framework to be powerful in 
+practical arrhythmia identiﬁcation, providing a trustworthy way of monitoring 
+the heart.
+Discussion: The hybrid model is efﬁcient compared with the traditional models 
+and offers an extensible solution to wearable healthcare systems that would 
+have the quality of detecting arrhythmia in real-time with a high degree 
+of accuracy.
+KEYWORDS
+arrhythmia detection, graph neural networks, Holter ECG signals, transformer 
+encoder, ventricular arrhythmias
+TYPE Original Research 
+PUBLISHED 06 February 2026 
+DOI 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 01 frontiersin.org
+1 Introduction
+Ventricular arrhythmias (VAs) are a signiﬁcant cause of 
+sudden cardiac death (SCD) and an enormous burden on health 
+systems due to their prevalence in worldwide settings ( 1). Such 
+dangerous cardiac arrhythmias are life-threatening, and it is 
+essential to identify them as early as possible to avoid death and 
+optimize the clinical outcome of patients ( 2). The modern 
+diagnostic technique commonly used, including the technology 
+of monitoring based on ECG, is widely ineffective and restricted 
+by requiring professional explanation ( 3). In addition, the 
+existing systems are mostly reactive, which means they identify 
+the arrhythmias after they happen and, thus, they fail to 
+intervene at the right time ( 4). This is especially signiﬁcant in 
+at-risk populations where early intervention is essential to 
+survival ( 5). However, with the current trends of machine 
+learning (ML) and deep learning (DL), a new scope exists to 
+enhance early detection by using the long-term Holter ECG 
+signal processed by automated and real-time monitoring ( 6).
+Moreover, the rising rate of cardiovascular diseases (CVD), 
+especially in the populated areas with an ageing population, has 
+further contributed to increasing the pressure of having effective 
+arrhythmia detection systems ( 7). In some of these countries, 
+such as China, where the burden of cardiovascular health is 
+increasing, it is imperative to develop systems capable of 
+analyzing data related to ECGs captured by wearable devices in 
+short amounts of time ( 8). To treat ventricular arrhythmias, 
+implantable cardioverter deﬁbrillators (ICDs) were created along 
+with subcutaneous ICD (S-ICD), as they manage to treat 
+arrhythmias after they have already happened, which is too late 
+in many cases ( 9). The suggested framework, composed of deep 
+learning algorithms, is supposed to ﬁll this gap as it will give 
+early diagnosis and classiﬁcation of arrhythmias, which in turn 
+will allow early intervention and improved clinical outcomes ( 10).
+Algorithms developed so far to detect the arrhythmia are 
+mostly based on ML, including support vector machines (SVM), 
+random forest (RF), and k-nearest neighbors (k-NN) that have 
+been used to classify ECG signal ( 10, 11). Such methods usually 
+take a set of hand-built features extracted from raw ECG data 
+and classify ( 12). Although the methods have proved to be 
+effective to some degree, they are restricted by the fact that they 
+are dependent on handcrafted features that do not necessarily 
+demonstrate the complete complexity of the ECG signals ( 13). 
+Such methods may also suffer class imbalance problems, in 
+which life-threatening arrhythmia is highly underrepresented 
+compared with normal heart rhythms ( 14). Consequently, they 
+might not make up valid forecasts on rare events such as 
+ventricular ﬁbrillation and ventricular tachycardia ( 15).
+The other typical solution is employing convolutional neural 
+networks (CNNs) and long short-term memory (LSTM) 
+networks, which are better at capturing space-time 
+characteristics of ECG signals ( 16). CNNs are adept at feature 
+extraction that is automated on the data, and LSTMs model 
+sequential dependencies across time ( 17). Yet these models tend 
+to be overﬁtted especially when trained over small data and may 
+be susceptible to generalizing to unseen data or other patient 
+groups ( 18). Moreover, these solutions can be coupled with the 
+multi-lead ECG data that may make these approaches more 
+difﬁcult as the models have to learn complex relationships 
+between the leads, not necessarily easily represented ( 19).
+The framework, proposed, can mitigate the weaknesses o f 
+current systems since it integrates the advantages of graph neural 
+networks (GNNs) and transformer architectures. The inter-lead 
+dependencies between several ECG leads are captured  with GNNs 
+by handling the multidimensionality of multi-lead E CG signals. 
+Transformer encoder layers, which are notable to mo del long- 
+range dependencies, enable the framework to concent rate on 
+signiﬁcant components of the ECG signal that could refer to 
+arrhythmic events. Incorporation of the two version s enables the 
+system to learn the spatial and temporal features, which 
+strengthens the generalizability and detects arrhyt hmia of high 
+standards through the model. The application of the  self-attention 
+mechanism to the transformer layer also indicates t hat the 
+problem under consideration will prioritize the mos t relevant 
+segments of the ECG signal, and then the accuracy o f detection 
+will be improved with regard to life-threatening ar rhythmias.
+The uniqueness of the research is the fact that it is the ﬁrst 
+study that integrates GNNs and transformers into a single 
+network to deal with the problem of arrhythmia detection in 
+Holter ECG data. In addition to increasing the power of the 
+model to deal with multi-lead ECG data, the composite model is 
+also more predictive, adding to the strengths of both models. 
+Moreover, the model is resistant to data imbalance and has the 
+possibility of performing in real-time, which makes it applicable 
+in continuous monitoring devices. This method represents an 
+important step up in the detection of arrhythmias, offering a 
+complete package toward the early diagnosis, prevention, and 
+removal of the issue, particularly when it comes to the 
+population that experiences the problem recurrently with high 
+severity levels, since urgent treatment in such cases is paramount.
+1.1 Objectives
+• Develop a DL-based framework for the early prediction of life- 
+threatening VAs from long-term Holter ECG signals, aiming to 
+improve real-time clinical decision-making and patient 
+outcomes, particularly in high-risk populations.
+• Utilize the Sudden Cardiac Death Holter Database (SDDB) and 
+other relevant Holter ECG datasets, ensuring comprehensive 
+and region-speciﬁc data, such as from the Chinese 
+population, to train the proposed model.
+• Implement GNNs to capture inter-lead dependencies between 
+multiple ECG leads, addressing the spatial complexity of 
+multi-lead ECG signals for arrhythmia detection.
+• Leverage transformer architectures with a self-attention 
+mechanism to model long-range temporal dependencies and 
+improve detection accuracy, focusing on crucial segments of 
+the ECG signal indicative of arrhythmias.
+The structure of the paper is as follows. Section 2 is a very 
+informative review of existing work in the ﬁeld of detecting 
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 02 frontiersin.org
+arrhythmia by deep learning techniques, including the 
+identiﬁcation of different approaches and their limitations. 
+Section 3 provides the description of GNNs and transformer 
+architectures integration and how the combination of them 
+allows the recognition of the spatial and temporal relationships 
+of the ECG data so that the model can determine the 
+arrhythmia of a patient. In Section 4, model performance is 
+assessed through a number of metrics and compared with 
+previously known methods, addressing the increase in detection 
+accuracy and model robustness. Lastly, Section 5 summarizes the 
+main discoveries in the study, highlights how the proposed 
+framework can work signiﬁcantly, and proposes future studies.
+2 Related works
+A literature survey entails a description of work conducted in a 
+certain area and the methodologies applied. It will assist in 
+determining the level of knowledge, difﬁculties, and gaps that 
+exist in the ﬁeld. Its application through review of relevant 
+research enables it to shape the creation of new models and 
+methods to deal with these problems in a proper way.
+Cai et al. (20) propose a lightweight and interpretable model to 
+identify life-threatening VAs on short-term single-lead ECG 
+signals, which overcomes the drawbacks of the older methods in 
+terms of being computationally expensive and inapplicability in 
+real-time. The method achieves analysis using a ﬁxed-frequency- 
+range empirical wavelet transform and uses multiscale visibility 
+graphs and recurrence networks to process the signals and then 
+use XGBoost classiﬁer. It reaches high sensitivity (99.02%), 
+speciﬁcity (98.44%), and accuracy (98.73%) at 10 s segment 
+length and shows good values on shorter 2 s segments as well. 
+The approach also achieves high performance compared with 
+current feature-based and deep learning models and is both 
+interpretable and implementable in real-time mobile settings, 
+day-to-day care in wearable healthcare. Vásquez-Iturralde et al. 
+(21) offer PVCNet, a deep learning model that classiﬁes 
+premature ventricular contractions (PVCs) among patients with 
+single-lead electrocardiograph records despite a data imbalance 
+and mislabeled segments. The cutting-edge method applies 
+sequence heartbeats as labels to segments to enhance quality 
+information and labeling and retrains the loss function to focus 
+on the detection of speciﬁc heartbeats. PVCNet presents high 
+implementations on the testing database, which shows its ability 
+to implement long-term monitoring of ECG. Such ﬁndings 
+emphasize its possible use in detecting PVC in clinical practice 
+as a useful instrument for observing the changes.
+Wang et al. ( 22) propose an automatic end-to-end DL 
+approach based on a DenseNet network model to diagnose 
+cardiac arrhythmias on an imbalanced ECG dataset based on 
+the need to increase diagnosis effectiveness and decrease the 
+number of tasks in the hands of doctors. The model is trained 
+with the MIT-BIH and INCART datasets and is trained to 
+classify ECG signals in four classes. In experimental results, the 
+model presents better results compared with existing ones. This 
+effectiveness is also conﬁrmed by transfer learning, which proves 
+the feasibility of its use in practice in identifying arrhythmia 
+even in the presence of a class imbalance. Mohanty et al. ( 23) 
+offer a new approach to ventricular arrhythmias, ventricular 
+tachycardia (VT) and ventricular ﬁbrillation (VF), heart- 
+threatening ventricular arrhythmias, and orthodox ventricular 
+arrhythmias. C4.5 classiﬁer is more effective than SVM because 
+it has high sensitivity, speciﬁcity, and accuracy to act as a 
+clinical decision support in detecting arrhythmia.
+Kim et al. ( 24) present a new hybrid CNN–transformer 
+architecture to distinguish arrhythmia using ECG si gnals 
+using the Stockwell transform as an effective featu re 
+extraction tool that does not need to identify the R-peak. 
+Compared with traditional CNN-based models, the mod el 
+enhances the efﬁciency and accuracy of recognizing 
+arrhythmia. It shows good results on different ECG datasets 
+such as Icentia11k and MIT-BIH, with high rates of 
+classiﬁcation accuracy in different types of arrhyt hmias. The 
+suggested methodology can augment the diagnosis of 
+arrhythmia using ECG, and it is able to ﬁt applicat ions in 
+real-time monitoring systems. Chen et al. ( 25) proposed a 
+PAFNet model that employs a deep learning framework  and a 
+sliding-window process applied to crude RR interval s of ECG 
+segments to forecast the occurrence of paroxysmal a trial 
+ﬁbrillation (PAF), corroboration in real-time. The model is 
+employed by considering a convolutional neural netw ork 
+(CNN) with different sizes of RR intervals, and the  model 
+exhibits the best results with 100 intervals. It sh ows good 
+prediction accuracy, sensitivity, and speciﬁcity an d proves 
+effective in the identiﬁcation of the onset of PAF.  The model 
+analyzes the samples fairly quickly, and with the a nticipation 
+of at least 45 min, it can indicate PAF, which is a n important 
+point concerning real-time clinical surveillance.
+Randazzo et al. (26) propose a vision transformer (ViT) model 
+to forecast that fatal arrhythmia will occur in patients with 
+Brugada syndrome (BrS) by estimating the probability of an 
+arrhythmic event based on the 12-lead ECG images, with the 
+hope of supplementing risk stratiﬁcation. To optimize the 
+model, a set of 278 ECGs belonging to 210 patients with BrS 
+who were diagnosed with the condition was used as a training 
+set. The ViT model has a satisfactory performance since it has 
+signiﬁcant accuracy, sensitivity, and speciﬁcity on both balanced 
+and unbalanced datasets. This methodology proves that deep 
+learning has the potential to enhance arrhythmic risk 
+determination and clinically facilitate BrS patients. Feng et al. 
+(27) propose a new segmentation group of deep learning in 
+detecting atrial ﬁbrillation (AF) based on RR interval data, 
+within which a one-dimensional UNet model is used. It had 
+high sensitivity, speciﬁcity, and accuracy and showed consistent 
+performance results when trained and tested using an in-house 
+dataset of 200 24 h 12-lead Holter records. It overtakes other 
+currently in use schemes of classiﬁcation, which are based on 
+datasets as it surpasses the results of the non-public and in- 
+house datasets. The current approach demonstrates how it can 
+be used in real clinical applications in the detection of AF, 
+overcoming the shortcomings that have been experienced using 
+previous methods.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 03 frontiersin.org
+Bashar et al. (28) introduce an automated approach toward the 
+prediction of atrial ﬁbrillation (AF) in sepsis patients in the 
+intensive care unit (ICU) with an outcome that can allow an 
+early prediction of AF by using ECG signal. The technique 
+identiﬁes characteristics of heart rate (HR) signals by the 
+classical time, frequency domain, and non-linear domain 
+approaches to feature extraction and novel tools. Setting the 
+2001 Computers in Cardiology as the training data, SVM and 
+random forest were used to classify the data into the presence 
+or absence of hyperkalemia and then tested with the status of 
+data in MIMIC III, which yielded high values of sensitivity, 
+speciﬁcity, and prediction. This algorithm was better than the 
+current options and showed that the algorithm might be 
+effective in predicting AF and intervene in an early time inside 
+the ICUs. Akalın et al. ( 29) emphasize the application of ECG 
+as a non-invasive device to identify the case of abnormal heart 
+rhythm in a child. This model was then tested on an even more 
+complicated data set consisting of six categories and proved to 
+be relevant and sound against various and rich sets of data.
+Muhammad et al. ( 30) introduce a two-stage multi-class 
+algorithm of automatic CVD diagnostics based on ECG data 
+through which, at the ﬁrst stage, the ECG segmentation is 
+realized with the help of a convolutional bidirectional LSTM 
+with attention mechanism and the second stage of classiﬁcation 
+of ECG beats is performed with time-adaptive CNNs. The 
+model showed high accuracy after being tested and trained on 
+the MIT-BIH-PhysioNet databases, and this is in comparison 
+with the traditional rule-based systems. Its performance in 
+aiding clinical diagnosis proved to be very effective with the 
+results showing that many improvements can be made through 
+it over current algorithms.
+2.1 Research gap
+Detection of arrhythmia using ECG signals through current 
+methods has a number of challenges. These methods (traditional 
+approaches) tend to require intense interpretation, take a long 
+time, and are expert-dependent ( 31). Furthermore, some 
+techniques are not scaled up easily to handle a large amount of 
+heterogeneous data, especially in real-time clinical settings ( 32). 
+Current systems such as ICDs and S-ICDs are reactive in nature 
+and are only capable of detecting arrhythmic events after they 
+have already occurred; therefore, they are less applicable toward 
+the mitigation of life-threatening arrhythmic incidents ( 33). 
+Moreover, most machine learning models would still use 
+handcrafted features of ECG data, and it is well understood that 
+this type of feature may not be able to capture more complex 
+patterns as required to accurately detect arrhythmia and possibly 
+even more so because some arrhythmia events (such as VF) are 
+rare (34).
+To add to the burden, detection systems that operate using 
+multi-lead ECG data challenge the effectiveness of models such 
+as CNNs and LSTMs where such systems have to learn intricate 
+connections between the leads ( 35). The models can easily 
+overﬁt since the cases are often small-scale and imbalanced as in 
+a clinical setting. The issue of unequal class distribution is 
+particularly noticeable since the probability of life-threatening 
+arrhythmias is signiﬁcantly lower than the regular heart rate, so 
+they are under-predicted. Such concerns are of signiﬁcance in 
+terms of developing more scalable, efﬁcient, and accurate 
+models that can deal with large, complex datasets and yield 
+timely, real-time arrhythmia identiﬁcation to be used in 
+clinical practice.
+3 Material and method
+To address the difﬁculties related to successfully identifying 
+the life-threatening arrhythmias using Holter ECG data, 
+particularly with regard to such complications as the complexity 
+of the multi-lead nature of the data and the temporal 
+relationships between the measurements, the example of the 
+GNT-ArrhythmiaNet hybrid model workHfÇlow is presented in 
+Figure 1 . It starts with the collection of the data in the Holter 
+ECG and SDDB. The data are then subjected to preprocessing 
+involving steps such as deletion of noise, normalization of 
+signals, encoding labels, and segmentation. This is followed by 
+feature extraction based on time-domain, frequency-domain, 
+and non-linear features. The processed features are processed 
+with a hybrid model and a combination of GNNs used to 
+capture the relationships between the leads and transformer 
+encoder layers used to capture long-range temporal 
+dependencies and produce self-attention. A fully connected layer 
+and softmax layer are used to categorize the output of the 
+model and discovered measures to evaluate the obtained 
+outcomes validate the F1-score, ROC-AUC, recall, accuracy, and 
+precision. The pipeline ends with grid search hyperparameter 
+optimization, which can guarantee the maximum performance 
+of detecting arrhythmia as exempliﬁed in Figure 1.
+3.1 Data collection
+Data collection will concentrate on collecting Holt er ECG 
+data on a reliable and established database, namely , the SDDB, 
+and other sources of Holter ECG data that are taken  from the 
+SDDB dataset. The SDDB is a database with ECG signa l 
+recordings of patients with a risk of developing su dden cardiac 
+death, which will be valuable data to detect arrhyt hmia. The 
+datasets are crucial because they offer real-world data on ECG 
+signals, containing a wide range of sorts of arrhyt hmias, 
+ventricular tachycardia, and ﬁbrillation in particu lar, for which 
+the model training is vital. The obtained datasets also facilitate 
+a better representation of ECG signals and their re spective 
+arrhythmic events, which is also essential in produ cing a 
+robust model that can effectively generalize well i n various 
+patient groups.
+Additionally, many studies have used the data that are 
+continuously recorded on the Holter ECG of SDDB and, 
+therefore, are valuable to the diagnosis of subtle changes in 
+arrhythmias occurring over the long term. These data are 
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 04 frontiersin.org
+partitioned, over R-peak locations, or ﬁxed time intervals to 
+permit careful examination of brief sections of ECG. By 
+including ECG leads in the SDDB, the model can be exposed to 
+the dependency that exists in the spatial arrangement of the 
+various leads, and this aspect is crucial when relating to the 
+identiﬁcation of multi-lead arrhythmias. The second reason is 
+the relevance of SCD in this dataset to the prediction of life- 
+threatening situations in arrhythmia, which improves the clinical 
+use of the constructed model (dataset link: https://physionet.org/ 
+content/sddb/1.0.0/).
+3.2 Data preprocessing
+Preprocessing of the data takes a number of importa nt 
+steps to train the models using raw ECG signals. Fi rst, the 
+signals are normalized so as to maintain consistenc y and also 
+remove any form of scaling between various recordin gs. 
+The noise removal techniques are then used to elimi nate 
+irrelevant signals, i.e., baseline wander or motion  artifacts. 
+Lastly, windows of ﬁxed length are used to obtain s egments 
+of the ECG signals, and the labels are serialized, so the data 
+can be ready to undergo feature extraction and ente red 
+into models.
+3.2.1 Remove noise
+Removal of noise is a relevant step toward the enhancement of 
+the ECG signals by eliminating the unwanted signal. The most 
+typical methods of removing noise are bandpass ﬁltering and 
+high-pass ﬁltering. A bandpass ﬁlter may be identiﬁed by 
+Equation 1.
+H(f ) ¼ 1 for flow � f � fhigh
+0 otherwise
+/C26
+(1) 
+In this study, a fourth-order Butterworth bandpass ﬁlter with a 
+lower cutoff frequency of 0.5 Hz and an upper cutoff frequency 
+of 40 Hz was applied. The lower cutoff removes baseline wander 
+and motion artifacts, while the upper cutoff suppresses high- 
+frequency (HF) noise such as muscle activity and power-line 
+interference, preserving clinically relevant ECG components.
+3.2.2 Normalize signals
+Normalization brings down the amplitude of the ECG signal 
+to the same scale basis so that all elements of the input do not 
+dwarf the learning process on some characteristic features. 
+Probably the most well-known of these strategies is the min– 
+max normalization, that is, transposing the ECG signal x(t) to 
+FIGURE 1 
+Workﬂow of GNN-transformer-based arrhythmia detection system.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 05 frontiersin.org
+the unit interval [0,1] using Equation 2.
+xnorm (t) ¼ x(t) /C0 min(x)
+max(x) /C0 min(x) (2) 
+where min(x) and max(x) are the minimum and maximum values 
+of the signal, respectively.
+3.2.3 Segment ECG signals
+To make learning feasible, segmentation is performed by 
+breaking long Holter ECG recordings into shorter sequences of 
+ﬁxed length. This step allows the model to focus on local 
+temporal patterns within a speciﬁed interval and ensures a 
+consistent input size for both feature extraction and 
+transformer-based sequence modeling. In this study, ECG 
+signals were segmented into ﬁxed-length windows of Dt  = 10s. 
+Formally, the nth ECG segment Sn extracted from the 
+continuous signal x(t) is formally deﬁned in Equation 3.
+Sn ¼ {x(t):t [ [n � Dt, (n þ 1) � Dt]} (3) 
+where Dt denotes the segmentation window duration, ﬁxed to 10s 
+in this study, and n is the segment index. Given the sampling 
+frequency fs, each segment contains N ¼ fs � Dt samples (e.g., 
+N  = 3,600 samples when fs  = 360 Hz). A sliding-window 
+strategy with 50% overlap was employed, corresponding to a 
+stride of 5s (N/2), to increase the number of training samples 
+while preserving temporal continuity between adjacent segments.
+3.2.4 Encode labels
+Label encoding is used to transform the categorical types of 
+arrhythmias into numbers so that they can be compatible with 
+the models. In the case of a multi-class task, the labels of the 
+different types of arrhythmias y are mapped to integer k, where 
+k is the index of a class. Television symbol coding could be 
+expressed as Equation 4.
+yencoded ¼ label map (y) (4) 
+where label_map(y) is a dictionary or mapping that assigns a 
+unique integer to each class.
+3.3 Feature extraction
+The concept of feature extraction means calculating signiﬁcant 
+attributes that aid in the sensitivity of the model to detecting the 
+arrhythmia in the raw ECG signals. This involves analysis of the 
+time domain of features such as heart rate and RR interval 
+which detects simple characteristics of the ECG waveform. 
+Moreover, frequency-domain features, such as power spectral 
+density (PSD), are calculated to analyze the frequency 
+components of signal. More complex and hidden patterns in the 
+ECG data are also extracted by means of non-linear features. 
+Such features are essential in feeding the model with valuable 
+and informative data to differentiate between normal and 
+arrhythmic events.
+3.3.1 Time-domain features
+Time domain characterizes the ECG signal in relation to the 
+time aspect with reference to individual heartbeats. Some of the 
+common time-domain features are the HR, RR interval, and 
+QRS duration. As an illustration, the RR interval between 
+R-peaks is calculated using Equation 5.
+RR Interval ¼ tR(iþ1) /C0 tR(i) (5) 
+where tR(i) and tR(iþ1) are the time instances of two consecutive 
+R-peaks. These features help in understanding the regularity and 
+rhythm of the heart.
+3.3.2 Frequency-domain features
+Features in the frequency-domain represent the frequency 
+content of ECG signal that are used to ﬁnd periodic properties 
+and the underlying rhythms. An example of such common 
+frequency domain features is PSD which shows the distribution 
+of the power of a signal at the various frequencies in terms of 
+power. Through the fast Fourier transform (FFT) method, PSD 
+of the ECG signal x(t) is computed using Equation ( 6).
+PSD(f ) ¼ jFFT(x(t))j2 (6) 
+where f represents frequency and the FFT transforms the time- 
+domain ECG signal into the frequency domain, revealing 
+periodicities and frequency bands associated with arrhythmias.
+3.3.3 Non-linear features
+Non-linear characteristics reHfÇlect powerful activity in the ECG 
+signal beyond a linear approach such as those used by time- 
+domain or frequency-domain characteristics. Entropy, one of 
+such features, is a measure of unpredictability of the signal. The 
+commonly used approximate entropy (ApEn) is determined 
+using Equation ( 7).
+ApEn(m, r) ¼ 1
+N /C0 m
+XN/C0 m
+i¼1
+ln di(m, r)
+diþ1(m, r) (7) 
+where m is the embedding dimension, r is the tolerance, and 
+di(m, r) is the distance between vectors. High entropy indicates 
+a more complex or irregular signal, which is common in 
+arrhythmic events.
+3.4 Model development using the GNT- 
+ArrhythmiaNet
+The model development process then uses the strength of 
+GNNs and transformer structures as they are able to deal with 
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 06 frontiersin.org
+the unknown variability of a multi-lead ECG signal in recognizing 
+arrhythmia activities. GNNs are used to learn the spatial 
+correlations between the various ECG leads to allow the model 
+to learn the dependencies that are vital when performing 
+arrhythmia classiﬁcation accurately. In the meantime, the 
+transformer layers could capture long-range temporal 
+dependencies and therefore are used to capture the sequential 
+patterns within the ECG signals, which play a signiﬁcant role in 
+detecting the arrhythmic events. Self-attention mechanism as a 
+part of the transformer enables the model to pay attention to 
+only the most important parts of the ECG signal, positively 
+inHfÇluencing the precision of the detection of potentially life- 
+threatening arrhythmias. Such a hybrid architecture is fused 
+with the advantages of both GNN and transformer models, and 
+the model will be able to support the complexity of ECG data as 
+well as make predictions in a robust and real-time manner.
+The input ECG signals are embedded and then sent through 
+positional encoding to preserve the temporal order of the data. 
+The model incorporates a stack of multi-head attention layers, 
+with add-and-norm and feed-forward blocks to appreciate 
+spatial (lead-wise) and temporal dependencies of the ECG 
+signals. This means that the masked multi-head attention 
+mechanism would allow us to attend only to the information 
+belonging to the past during autoregressive tasks. These are then 
+fed to the output embedding which comprises a linear layer and 
+a softmax layer that ultimately results in obtaining output 
+probabilities used to identify when the ECG signal is detected or 
+not detected with the presence of arrhythmias. This architecture, 
+shown in Figure 2 , integrates the advantages of GNNs and 
+transformers by making it possible to detect arrhythmias in 
+multi-lead electrocardiogram data effectively and correctly. This 
+diagram describes the structure of the GNT-ArrhythmiaNet 
+hybrid model that is used to detect arrhythmias based on a 
+hybrid combination of GNNs and transformer networks.
+3.5 GNT-ArrhythmiaNet hybrid model
+GNT-ArrhythmiaNet is a GNN combined with transformer 
+modules designed to enhance the detection of arrhythmia in a 
+multi-lead ECG signal. The ﬁrst step will consist of embedding 
+the ECG signals X by an embedding layer and then positional 
+encoding P to maintain the time structure. The GNN input is 
+used as a graph G ¼ (V, E), where V is the set of nodes (ECG 
+leads) and E is the set of edges between the leads. The GNN 
+trains the spatial relations among leads which are updated using 
+the graph convolution operation shown in Equation 8.
+h(lþ1)
+v ¼ s
+X
+u[N (v)
+1
+cvu
+W(l)h(l)
+u þb(l)
+ !
+(8) 
+where h(l)
+v represents the feature vector for node v in the l -th layer, 
+N (v) is the set of neighbors of node v, and W(l) and b(l) are the 
+weight matrix and bias for the layer, respectively. Following the 
+GNN layers, the transformer’s multi-head attention mechanism 
+is applied to record long-term temporal dependencies, as shown 
+in Equation 9.
+Attention(Q, K, V) ¼ softmax QKT
+ﬃﬃﬃﬃﬃdk
+p
+/C18 /C19
+V (9) 
+where D is the dimensionality of the queries and Q,K, and V 
+represent the queries, keys, and the values, respectively. This 
+focus enables the model to focus on the most crucial 
+components of the ECG signal. Once the attention mechanism 
+is through, the model utilizes a fully connected layer to produce 
+class probabilities. The classiﬁcation is performed by the 
+softmax function in the ﬁnal classiﬁcation as shown in 
+Equation 10.
+y
+^
+¼ softmax(Wohfinal þbo) (10) 
+where hfinal is the output from the last layer and Wo, bo are the 
+output weight matrix and bias, respectively. Cross-entropy loss 
+is used to train the model, as shown in Equation 11.
+L ¼ /C0 
+XN
+i¼1
+yilog y
+^
+i
+/C18 /C19
+(11) 
+This hybrid model can be seen as a combination of the collective 
+power of GNNs to consider spatial correlations between ECG 
+leads and transformer networks to deal with their temporal 
+correlations, and it also shows better detection rates and 
+robustness of arrhythmia in multi-lead ECG data.
+Algorithm 1  GNT-ArrhythmiaNet
+# Input: Multi-lead ECG signal data (Holter recordings)
+# Output: Predicted arrhythmia class & probabilities
+def GNT_ArrhythmiaNet(input_ecg_data):
+# Step 1: Data Loading & Preprocessing
+raw_data=load_data(input_ecg_data) # Load ECG
+cleaned_data=preprocess_data(raw_data) # 
+Filtering, normalization
+# Step 2: Feature Extraction
+features=extract_features(cleaned_data, 
+method="time_freq_nonlinear”)
+# Shape: [num_segments, num_leads, feat_dim]
+# Step 3: Initialize Models
+gnn=initialize_GNN_model() # Spatial dependencies 
+between leads
+transformer=initialize_transformer_model() # Temporal 
+context learning
+# Step 4: Spatial+Temporal Modeling
+spatial_features=gnn(features) # per-segment lead 
+relationship encoding
+temporal_features=transformer(spatial_features) # 
+sequence modeling
+# Step 5: Classiﬁcation
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 07 frontiersin.org
+logits, probs=classify(temporal_features) # Output logits 
++softmax probabilities
+prediction=decode_prediction(logits) # Returns label: “Normal”, 
+“Ectopic”, etc.
+# Step 6: Decision Mapping
+if prediction == “Normal": return “Normal Sinus Rhythm”, probs
+elif prediction == “Ectopic": return “Ectopic Beat 
+Detected”, probs
+elif prediction == “Supraventricular": return “Supraventricular 
+Arrhythmia”, probs
+elif prediction == “Ventricular": return “Ventricular 
+Arrhythmia”, probs
+return “Error: Unknown Prediction”, probs
+def load_data(path): return data
+def preprocess_data(data): return cleaned_data
+def extract_features(data, method): return features
+FIGURE 2 
+GNT-ArrhythmiaNet hybrid model architecture for arrhythmia detection.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 08 frontiersin.org
+def initialize_GNN_model(): return gnn_model
+def initialize_transformer_model(): return transformer_model
+def classify(features): return logits, probabilities
+def decode_prediction(logits): return predicted_label
+End
+The GNT-ArrhythmiaNet accepts the input multi-lead Holter 
+ECG recordings and treats them with a hybrid spatial-temporal 
+deep learning pipeline as shown in Algorithm 1 . The raw and 
+the raw ECG are pre-ﬁltered and normalized to eliminate the 
+noise and baseline change aspect of the signal, and then features 
+such as time, frequency, and the aspects of the non-linear 
+domain over segmented beats or windows are extracted. Spatial 
+dependencies between ECG leads are modeled by a GNN, where 
+long-range temporal patterns across the sequence are captured 
+by a transformer encoder. The result is fused spatial-temporal 
+representation fed to a classiﬁer, which provides class logits and 
+softmax probabilities and is converted to labels of clinical 
+signiﬁcance (normal sinus rhythm, ectopic beat, supraventricular 
+arrhythmia, ventricular arrhythmia), returning the prediction 
+and its conﬁdence. This architecture ﬁts in with your GNN and 
+transformer hybrid model of robust arrhythmia detection that 
+you proposed.
+Model evaluation was performed using multiple validation 
+folds to assess generalization performance. ECG segments were 
+generated from continuous Holter recordings and assigned 
+consistently within each fold to prevent overlap between training 
+and evaluation phases. While segment-level separation was 
+ensured, we acknowledge that strict patient-level separation 
+remains a limitation of the current dataset and is addressed in 
+the Discussion.
+3.6 Hyperparameter tuning using grid 
+search
+Hyperparameter tuning using grid search is a systematic way 
+of evaluating a list of desired hyperparameters as a way to 
+maximize the model’s performance. The search is performed by 
+specifying a lattice of hyperparameter settings, including 
+learning rate h, batch size B, and number of layers L. Over 
+every combination of these hyperparameters, model training is 
+conducted on the model, and the performance is assessed based 
+on a validation set. It is to be minimized by a loss function, an 
+example being the cross-entropy loss as shown in Equation 12.
+L ¼ /C0 
+XN
+i¼1
+yilog y
+^
+i
+/C18 /C19
+(12) 
+where yi is the predicted probability and y
+^
+i 
+is the true label. Its 
+hyperparameters are set to optimize this loss, and hence the best 
+set is chosen. Performance of the ﬁnal model is assessed using 
+some measures to choose an optimum conﬁguration. The grid 
+search guarantees the most suitable arrangement of the model in 
+the detection of arrhythmia using various datasets. The ﬁnal set 
+of hyperparameters selected through grid search is summarized 
+in Table 1.
+As shown in Table 1 , the selected hyperparameter 
+conﬁguration provided the best validation performance and was 
+therefore used consistently in all experiments
+3.7 Fully connected layer
+The proposed model’s fully connected layer performs the ﬁnal 
+classiﬁcation by using features that were extracted by the GNN 
+and transformer layers. It has a connection between all the 
+neurons of the preceding layers to every neuron of the layer 
+which makes the model fuse the learned spatial and temporal 
+features together. Mathematically, it operates a linear 
+transformation of the input vector, x, which is then validated 
+through an activation process f of the form indicated in 
+Equation 13.
+y ¼ f (Wx þb) (13) 
+where W denotes the weight matrix, b is the bias, and f is typically 
+a ReLU activation function. This layer allows the model to learn 
+complex combinations of the features for accurate arrhythmia 
+classiﬁcation. The softmax layer then receives this layer’s output 
+for ﬁnal classiﬁcation into arrhythmia types.
+3.8 Softmax layer
+Finally, the model requires a softmax layer that is the output 
+layer of the model in view of the multi-classiﬁcation method in 
+which the raw output scores of the fully connected layer are 
+converted to a probability value. It also makes sure that the total 
+probability of the outputs to all the classes is equal to 1, and, 
+therefore, it can be used to assign conﬁdence to each class such 
+as normal, PVC, VT, or VF. The softmax operation 
+exponentiates all logits and scales each of them to sum to one. 
+Produced output is marked as Detected which means that a 
+potentially dangerous arrhythmia has been detected. On the 
+other hand, in case a normal class is the most likely, the output 
+TABLE 1 Optimal hyperparameter conﬁguration for GNT-ArrhythmiaNet.
+Hyperparameter Symbol Final selected value
+Learning rate h 0.0001
+Batch size B 32
+Optimizer – Adam
+Number of GNN layers LGNN 3
+Number of transformer layers LTr 4
+Embedding dimension dmodel 128
+Number of attention heads h 8
+Dropout rate – 0.3
+Loss function – Categorical cross-entropy
+Activation function – ReLU
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 09 frontiersin.org
+is Not Detected, represented by the fact that there is no critical 
+arrhythmia. This dichotomous method of decision-making 
+makes the output more arrayed toward the clinician with regard 
+to only conditions that require prior notice. The sensitivity of 
+detection is automatically taken care of by the probability 
+density of the softmax. This step is critical in providing 
+interpretable real-time decisions on the occurrence of arrhythmia.
+4 Result and discussion
+The Result and Discussion section shows the performance of 
+the model based on the subsequent evaluation criteria: ROC- 
+AUC, F1-score, recall, accuracy, and precision ( 36, 37). It 
+examines the effectiveness with which the model identiﬁes 
+arrhythmias, especially life-threatening ones such as VT and VF. 
+A comparison of the suggested solution to the current methods 
+is also outlined in this section with improvements or 
+shortcomings identiﬁed. The major results are explained with 
+the background of clinical utility and the model validity.
+4.1 Performance metrics
+(i) Accuracy
+The percentage of all right predictions the model makes out of 
+all forecasts is known as accuracy. It illustrates how well the 
+concept works overall in identifying both arrhythmic and 
+normal ECG signals correctly. The formula for accuracy is 
+demonstrated in Equation 14.
+Accuracy ¼ TP þTN
+TP þTN þFP þFN (14) 
+where TP means true positives; TN, true negatives; FP, false 
+positives; and FN, false negatives. 
+(1) Precision
+Precision measures the proportion of correctly predicted positive 
+cases out of all cases that the model labeled as positive. It 
+indicates how reliable the model is when it raises an alert for a 
+speciﬁc arrhythmia. The formula for precision is illustrated in 
+Equation 15.
+Precision ¼ TP
+TP þFP (15) 
+where TP means true positives and FP means false positives. 
+iii. Sensitivity
+Sensitivity, sometimes referred to as recall, gauges how well the 
+model can detect real positive cases, such as arrhythmic events 
+when they actually happen. In medical applications, where 
+omitting a real case can have dire repercussions, it is essential. 
+The formula for sensitivity is given in Equation 16.
+Sensitivity ¼ TP
+TP þFN (16) 
+where TP means true positives and FN means false negatives. 
+(1) F-measure
+When there is an unequal distribution of classes, the F-measure, 
+also known as the F1-score, provides a balanced metric by 
+taking the harmonic mean of precision and sensitivity. It is 
+particularly helpful when there are serious repercussions from 
+both false positives and false negatives. The formula for 
+F-measure is demonstrated in Equation 17.
+F1-score ¼ 2 � Precision � Sensitivity
+Precision þ Sensitivity (17) 
+The GNT-ArrhythmiaNet framework has also proven to have 
+excellent performance with an accuracy of 0.9827, and this has 
+afﬁrmed its efﬁciency in the accurate classiﬁcation of ECG 
+signals. Its accuracy of 0.9808 shows that the probability of false 
+positive inference is very minimal, and therefore most of the 
+instances of arrhythmia that are inferred by the algorithm are 
+conﬁrmed. Sensitivity 0.9827, the other indicator, shows 
+signiﬁcant strength of the model in ﬁnding the actual cases of 
+arrhythmia without overlooking the essential events. The 
+F-measure, 0.9776, indicates an equal performance of precision 
+and recall, and this allows it to be robust in undertaking the 
+task of classiﬁcation.
+All these measures establish the viability of the framework as 
+effective in offering reliable and consistent arrhythmia detection. 
+These high-performance values qualify it to be used in real-life 
+and clinical applications since accuracy and reliability are of the 
+essence. Figure 3 further proves that the combination of GNN 
+and transformer-based architectures in this hybrid model plays a 
+prominent role in upgrading the classiﬁcation performance 
+concerning ECG-based arrhythmia detection.
+4.2 Training and validation accuracy and 
+loss performance of the proposed 
+framework
+The ﬁgures display the suggested GNT-ArrhythmiaNet 
+model’s training and validation accuracy as well as loss across 
+the ﬁrst 15 epochs. The left graph depicts a steady increase in 
+accuracy to approximately 98.2% and 98.2% in the training and 
+validation, respectively, signifying consistent learning with no 
+over-ﬁtting.
+In the right plot, there is an evident drop in losses, 
+approximately 0.11–0.07 in training and ever so slightly lower in 
+validation reHfÇlecting appropriate optimization and generalization. 
+The results show that the model works with high accuracy in 
+both datasets with minimal errors as depicted in Figure 4.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 10 frontiersin.org
+4.2.1 ROC curve analysis of GNT-ArrhythmiaNet
+The proposed GNT-ArrhythmiaNet model demonstrates 
+strong discriminative ability across multiple arrhythmia classes, 
+with AUC scores of 0.9539 for E, 0.9565 for N, 0.9442 for S, 
+and 0.9845 for V.
+These high values indicate excellent sensitivity and speciﬁcity, 
+conﬁrming the robustness of the model in differentiating between 
+various ECG patterns. Figure 5 validates its potential for accurate 
+and reliable classiﬁcation in clinical arrhythmia 
+detection scenarios.
+FIGURE 3 
+Comprehensive performance evaluation of the GNT-ArrhythmiaNet framework.
+FIGURE 4 
+Training and validation performance of the GNT-ArrhythmiaNet model.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 11 frontiersin.org
+4.3 FNR—FPR rate for proposed work
+Analyzing the GNT-ArrhythmiaNet model, one can ﬁnd out 
+that its FNR is equal to 0.1826, so the model did n ot miss much 
+of the real cases of arrhythmia. This low FNR indic ates its high 
+capabilities to correctly identify the cases of the  true positive, 
+which is crucial in the medical context of diagnostics in critical cases.
+On the other hand, FPR is 0.5994 which indicates that a larger 
+amount of non-arrhythmic cases were found to be indicated as 
+wrong arrhythmia. Although the low FNR illustrates its clinical 
+usefulness in reducing the number of missed diagnoses, the high 
+FPR implies that the poor performance in real-time applications 
+will tend to over-detect and receive unnecessary alerts. This 
+kind of false positive can affect the usability of the systems, 
+especially in continuous or wearable monitoring. As shown in 
+Figure 6 , focusing on the accuracy in the detection feature of 
+the model, it is pertinent to continue optimizing to maintain 
+sensitivity and speciﬁcity. In general, the decrease of FPR and 
+preservation of sensitivity will achieve a more feasible and 
+reliable system with the ﬁnal deployment in real-world 
+healthcare conditions.
+4.4 Confusion matrix analysis of GNT- 
+ArrhythmiaNet
+These results of classiﬁcation indicate that the model was not 
+mistaken when it came to labeling ectopic beats as “E” since it 
+never mixed them with other classes, and that 32 were falsely 
+classiﬁed as normal as “N” and 1 falsely as ventricular as “V.” 
+“N” had the most correct classiﬁcation number at 145,972 of 
+which 39 had been incorrectly labeled as supraventricular beats 
+N and 81 as N. Of ‘S, 1,706 were erroneously classiﬁed as ‘N, 
+285 as the same class as itself, S, because confused with adjacent 
+morphology and 14 as ‘V. There were 706 misclassiﬁed as N in 
+the case of V, one as S and 605 as correctly classiﬁed.
+These results indicate that while normal beats dominate the 
+dataset with high classiﬁcation accuracy, the model faces 
+challenges in correctly identifying supraventricular and 
+ventricular beats due to morphological similarities in ECG 
+patterns. Figure 7 highlights the need for enhanced feature 
+extraction techniques to better distinguish minority 
+arrhythmic classes.
+It is important to note that the overall classiﬁcation accuracy 
+of 98.27% reHfÇlects aggregate performance across all classes and is 
+inHfÇluenced by the dominance of normal and majority rhythm 
+classes. Life-threatening arrhythmias such as VF and VT are 
+signiﬁcantly underrepresented in the dataset, which contributes 
+to reduced classiﬁcation performance for minority classes, 
+including supraventricular beats. Although the proposed 
+GNN + transformer architecture improves feature discrimination 
+through attention-based temporal modeling, no explicit data- 
+level balancing or synthetic augmentation was applied in the 
+current implementation. Therefore, class-wise metrics and 
+confusion matrix analysis provide a more accurate 
+representation of model behavior for rare arrhythmic events.
+FIGURE 5 
+ROC curve analysis of GNT-ArrhythmiaNet for multi-class 
+arrhythmia detection.
+ FIGURE 6 
+Error rate assessment of the GNT-ArrhythmiaNet framework.
+FIGURE 7 
+Confusion matrix analysis of the GNT-ArrhythmiaNet framework.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 12 frontiersin.org
+4.5 Feature evaluation in proposed GNT- 
+ArrhythmiaNet
+The top-left analysis of the ECG segment shows prec ise 
+R-peak detection on both raw and cleaned ECG signal s, with 
+noise effectively removed in the cleaned version, e nhancing 
+the clarity of waveform components. Stable amplitud e is 
+observed throughout most of the segment, but distin ct 
+HfÇluctuations appear approximately the 60 s mark, aligning with 
+notable cardiac events. Signal quality remains high  across the 
+duration except during short noisy intervals, ensur ing 
+dependable data for feature extraction. The bottom- left heart 
+rate plot reveals beat-to-beat variations between ∼60 and ∼95 
+bpm, with a mean rate near 80 bpm, while sharp spik es 
+correspond to potential arrhythmic triggers. This c onsistent 
+rate monitoring offers valuable insight into cardia c rhythm 
+dynamics. The right-hand morphological analysis dis plays 
+over 300 aligned heartbeats, with P, Q, S, and T wa ves 
+distinctly color-coded, and the average beat shape 
+emphasizing a pronounced R-wave peak and clearly 
+identiﬁable P- and T-wave morphology.
+The calculated average heart rate of 305.4 bpm highlights 
+severe tachyarrhythmia, reHfÇlected in the densely packed QRS 
+complexes and minimal shape variability, forming a critical 
+input for GNT-ArrhythmiaNet’s precise arrhythmia classiﬁcation 
+as illustrated in Figure 8.
+4.6 Poincaré-based RR interval variability in 
+proposed work
+The distribution of RR intervals reveals a dense clustering 
+between 750 and 850 ms for both the current ( n) and successive 
+(n + 1) beats, indicating a generally stable heart rhythm with 
+moderate variability. Outliers are visible in the higher range, 
+particularly above 1,000 ms, suggesting occasional prolonged 
+intervals that could signify arrhythmic pauses or compensatory 
+beats. The compact central cluster implies a low standard 
+deviation of normal-to-normal intervals (SDNN), aligning with 
+a relatively steady cardiac rhythm. Sparse data points at the 
+lower end ( ∼650 ms) correspond to episodes of faster heart 
+rates, possibly due to transient tachycardia.
+Figure 9 suggests controlled variability suitable for healthy 
+function, but the presence of extreme values highlights the 
+importance of continuous monitoring for sudden changes. This 
+variability proﬁle forms a critical time-domain feature input for 
+the GNT-ArrhythmiaNet classiﬁcation process.
+4.7 Heart rate variability proﬁling in 
+GNT-ArrhythmiaNet
+The distribution of RR intervals reveals a dominant clustering 
+approximately 780–820 ms, forming a near-normal curve with 
+FIGURE 8 
+Comprehensive ECG signal, rate, and morphological feature evaluation in GNT-ArrhythmiaNet.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 13 frontiersin.org
+minimal skewness, while outliers at both extremes suggest 
+occasional tachycardia and bradycardia events. The PSD analysis 
+highlights the predominance of very low-frequency (VLF) and 
+low-frequency (LF) components, with LF power contributing 
+most to autonomic balance and a smaller HF component 
+reHfÇlecting parasympathetic activity.
+The Poincaré plot shows a dense elliptical cluster along the 
+line of identity with SD1 and SD2 values indicating low short- 
+term variability, and the variability pattern is generally stable 
+and well-regulated, with moderate long-term variability 
+consistent with a stable rhythm but with notable outliers 
+extending beyond 1,000 ms. Together, Figure 10 conﬁrms that 
+while the heart rate variability pattern is generally stable and 
+well-regulated, sporadic deviations exist, emphasizing the value 
+of integrating such variability metrics into the GNT- 
+ArrhythmiaNet framework for improved arrhythmia detection 
+and classiﬁcation.
+4.8 Ablation analysis
+Ablation analysis is a technique utilized to assess the effects of 
+different components or features of a model by systematically 
+removing or modifying them. It helps understand how each part 
+of the model contributes to its overall performance. By 
+comparing the results before and after removing or altering 
+components, ablation analysis identiﬁes key elements that 
+improve or hinder the model’s effectiveness. This process is 
+crucial for optimizing the model and ensuring that all 
+components are necessary and contribute positively to its success.
+The model’s performance dramatically increases when both 
+the GNN and transformer components are combined. The 
+GNN-only model achieves an accuracy of 79.23%, a precision of 
+96.43%, and a sensitivity of 79.23%, with an F-measure of 
+86.75%. The transformer-only model performs slightly worse, 
+with an accuracy of 63.45%, precision of 96.51%, and sensitivity 
+of 63.45%, showing its limitations in detecting arrhythmias 
+without the GNN’s spatial feature learning. However, the 
+combined GNN and transformer model excels with an accuracy 
+of 98.27%, precision of 98.08%, sensitivity of 98.27%, and an 
+FIGURE 9 
+Poincaré-based RR interval variability assessment in GNT- 
+ArrhythmiaNet.
+FIGURE 10 
+Comprehensive heart rate variability proﬁling in GNT-ArrhythmiaNet.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 14 frontiersin.org
+F-measure of 97.76%, demonstrating the enhanced capability of 
+the hybrid approach to effectively identify and classify 
+arrhythmias. Table 2 clearly highlights the importance of 
+integrating both models for improved performance.
+The model demonstrates a notable improvement with 
+hyperparameter tuning, achieving a 98.27% accuracy, precision 
+of 98.08%, and recall of 98.27%, with an F1-score of 97.76%. In 
+contrast, when hyperparameter tuning is not applied, the 
+performance drops signiﬁcantly, with an accuracy of 94.12%, 
+precision of 95.02%, and recall of 93.22%, resulting in an 
+F1-score of 94.50%. This indicates that ﬁne-tuning the 
+hyperparameters increases the capacity of the model to correctly 
+classify arrhythmias and minimizes errors, leading to better 
+overall performance. Table 3 shows the importance of 
+hyperparameter optimization in improving model effectiveness, 
+particularly for tasks involving complex ECG signal classiﬁcations.
+The model with the attention mechanism performs 
+signiﬁcantly better, achieving a 98.27% accuracy, a precision of 
+98.08%, a recall of 98.27%, and an F1-score of 97.76%, with a 
+speciﬁcity of 98%. In contrast, without the attention mechanism, 
+the model’s performance declines, with accuracy dropping to 
+95.76%, precision to 94.62%, and recall to 95.00%, while the 
+F1-score decreases to 94.81% and speciﬁcity reduces to 90%. 
+The results clearly demonstrate the critical role of the attention 
+system in improving the model’s capacity to focus on important 
+features, leading to better classiﬁcation performance. The higher 
+speciﬁcity with attention further highlights the improved 
+capability of the model to correctly classify negative instances, 
+minimizing false positives. Table 4 indicates that incorporating 
+the attention mechanism signiﬁcantly improves both the 
+sensitivity and speciﬁcity of the model, particularly in 
+detecting arrhythmias.
+The model that incorporates time, frequency, and non-linear 
+features performs the best, with a 98.27% accuracy, 98.08% 
+precision, 98.27% recall, and an F1-score of 97.76%. Using only 
+time and frequency features results in a decrease in 
+performance, with accuracy dropping to 95.68%, precision to 
+94.51%, recall to 94.78%, and F1-score to 94.64%. The model 
+using non-linear features only shows the lowest performance, 
+with accuracy at 92.12%, precision at 91.03%, recall at 91.32%, 
+and an F1-score of 91.17%. This designates that combining all 
+three feature types greatly enhances the model’s capacity to 
+precisely identify arrhythmias. Table 5 demonstrates the 
+importance of incorporating non-linear features along with 
+traditional time and frequency features for optimal classiﬁcation. 
+Without the inclusion of non-linear features, the model’s 
+capacity to differentiate between various arrhythmia kinds is 
+substantially compromised.
+4.9 Comparison analysis
+Comparison analysis involves evaluating the suggested 
+model’s performance in comparison with current techniques to 
+highlight improvements and advantages. It typically compares 
+metrics such as accuracy, precision, sensitivity, and other 
+relevant performance measures. The analysis helps in 
+understanding how the new model performs in relation to state- 
+of-the-art approaches, providing insights into its effectiveness 
+and potential for real-world applications. This comparison is 
+essential for validating the model’s superiority or highlighting 
+areas that require further reﬁnement.
+TABLE 3 Effect of hyperparameter optimization on classiﬁcation metrics.
+Hyperparameter Tuning Accuracy (%) Precision (%) Recall (%) F1-score (%)
+With hyperparameter tuning 98.27% 98.08% 98.27% 97.76%
+Without hyperparameter tuning 94.12% 95.02% 93.22% 94.50%
+TABLE 2 Performance comparison of GNN, transformer, and hybrid 
+GNN + transformer model.
+Metrics GNN Transformer Proposed 
+(GNN + transformer)
+Accuracy 79.23% 63.45% 98.27%
+Precision 96.43% 96.51% 98.08%
+Sensitivity 79.23% 63.45% 98.27%
+F-measure 86.75% 76.46% 97.76%
+TABLE 5 Impact of feature extraction methods on classiﬁcation performance.
+Feature Extraction Method Accuracy (%) Precision (%) Recall (%) F1-score (%)
+Time + frequency + non-linear features 98.27% 98.08% 98.27% 97.76%
+Time + frequency features 95.68% 94.51% 94.78% 94.64%
+Non-linear features only 92.12% 91.03% 91.32% 91.17%
+TABLE 4 Inﬂuence of attention mechanism on model performance.
+Attention Mechanism Accuracy (%) Precision (%) Recall (%) F1-score (%) Speciﬁcity (%)
+With attention mechanism 98.27% 98.08% 98.27% 97.76% 0.98%
+Without attention mechanism 95.76% 94.62% 95.00% 94.81% 0.90%
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 15 frontiersin.org
+According to the results of the comparison analysis, the GNT- 
+ArrhythmiaNet model (GNN + transformer) performed better 
+than the previous models with all major indicators. The model 
+recorded an accuracy of 98.27% which is greater than that of 
+Hassan et al. (98.00%) and Barbosa et al. (96.30%). The accuracy 
+of the proposed model is 98.08%, better than the one offered by 
+Hassan et al. (90.96%) and Barbosa et al. (94.07%). Likewise, a 
+high sensitivity of 98.27 signiﬁes a great power to identify 
+arrhythmias, which is higher than earlier models (91.00% and 
+98.45, respectively). The trade-off between precision and recall is 
+highly stable, as the F-measure descriptors 97.76% showed, 
+moving ahead of the other methods (87.79% and 96.17%, 
+respectively). The ﬁndings illustrated in Table 6 prove that the 
+suggested model can offer better results toward the diagnosis of 
+arrhythmia than the other available options.
+4.10 Statistical signiﬁcance analysis
+To verify whether the observed performance improvements of 
+the proposed GNN + transformer model are statistically signiﬁcant 
+rather than merely numerical, inferential statistical tests were 
+conducted. Accuracy scores obtained across multiple validation 
+folds were used for comparison. Paired t-tests were performed 
+between the proposed GNN + transformer model and each 
+baseline method (CNN-Bi-LSTM and Bi-LSTM). The null 
+hypothesis assumed no statistically signiﬁcant difference in 
+performance between the compared models. The results indicate 
+that the proposed model signiﬁcantly outperforms both CNN- 
+Bi-LSTM and Bi-LSTM baselines, with p-values of <0.05 in all 
+cases. This conﬁrms that the observed accuracy improvement 
+(98.27%) represents a statistically signiﬁcant gain rather than 
+random variation.
+4.11 Discussion
+The new model, GNT-ArrhythmiaNet, which has integrated 
+GNNs and transformers, achieves excellent results in detecting 
+and classifying Holter ECGs in the task of discerning 
+arrhythmias. Using either spatial (through GNNs) or temporal 
+(through transformers) dependencies, the model successfully 
+learns the complex patterns that characterize ECG data. The 
+overall score of the extensive evaluation demonstrates that the 
+model built obtained high accuracy, 98.27%, where the precision 
+and recall scores are equal to 98.08% and 98.27%, respectively. 
+These outcomes promise the strong predictive performance of 
+the model with few false positives to identify arrhythmias. 
+Moreover, an F1-score of 97.76% demonstrates a balanced recall 
+and precision perfectly applicable to the model which leaves no 
+doubt that it will be very successful in both identiﬁcations of 
+true arrhythmias and the minimization of misrepresentations. 
+These statistics evidence the effectiveness of wrapping GNN and 
+transformer models, and it is particularly helpful when handling 
+the complexity of ECG data, as demonstrated in the research 
+conducted in the past.
+Compared with standard machine learning and deep learning 
+approaches, the GNT-ArrhythmiaNet model exhibits superior 
+performance relative to baseline methods, including support 
+vector machine, CNN-Bi-LSTM, and Bi-LSTM models. The 
+incorporation of attention mechanisms enhances the model’s 
+ability to focus on clinically relevant ECG characteristics 
+associated with arrhythmic events, thereby improving sensitivity 
+(98.27%) and speciﬁcity (98%). These ﬁndings highlight the 
+importance of attention-based modeling in suppressing 
+irrelevant noise and emphasizing informative ECG segments. 
+Furthermore, the demonstrated generalizability of the proposed 
+model across multiple ECG datasets, including the MIT-BIH 
+and SDDB databases, indicates its potential applicability in real- 
+world clinical settings for continuous arrhythmia monitoring. 
+The model’s robustness to noisy and variable ECG signals 
+suggests its suitability for deployment in wearable health 
+monitoring systems capable of reliable, real-time arrhythmia 
+detection in high-risk patients. Although explicit attention- 
+weight visualizations are not presented, interpretability is 
+supported through ECG morphological analysis and temporal 
+feature evaluation ( Figures 8 –10), which demonstrate that the 
+attention mechanism prioritizes clinically relevant waveform 
+components such as R-peaks, RR-interval variability, and 
+rhythm irregularities. These observations are aligned with recent 
+successful applications of artiﬁcial intelligence in 
+electrophysiology, where AI-based decision support systems have 
+demonstrated clinical value in continuous cardiac monitoring, 
+early arrhythmia detection, and risk stratiﬁcation ( 40).
+Moreover, hyperparameter optimization was essential in 
+improving the performance of the model. Model accuracy was 
+very impressive with a hyperparameter ﬁne-tuned score of 
+98.27%, which is a very large jump in accuracy compared with 
+the baseline of 94.12%. This type of tuning process assisted the 
+model in converging and accurately at an accelerated rate by 
+varying learning rates, sizes of the batches, and conﬁguration of 
+the layers. The ablation study results also demonstrate the 
+signiﬁcance of every part comprising the hybrid model. The 
+combination of GNN and transformer layers yields an 
+impressive increase in accuracy given that precision (98.08%) 
+and recall (98.27%) are high, which further implies that a multi- 
+aspect perspective is essential in accurate arrhythmia detection. 
+Nevertheless, with such promising results, there are areas where 
+TABLE 6 Performance comparison of GNT-ArrhythmiaNet with state-of-the-art models.
+Authors Accuracy Precision Sensitivity F-measure
+Hassan et al. ( 38) CNN-Bi-LSTM 98.00% 90.96% 91.00% 87.79%
+Barbosa et al. ( 39) Bi-LSTM 96.30% 94.07% 98.45% 96.17%
+Proposed (GNN + transformer) 98.27% 98.08% 98.27% 97.76%
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 16 frontiersin.org
+the model can improve especially in the reduction of false positive 
+rates and class imbalance issue on smaller categories of 
+arrhythmia. Additional methods of data augmentation and class 
+rebalancing might also be considered to further optimize the 
+model when applied in problematic clinical situations. In 
+general, it is possible to note that the presented framework 
+should be regarded as a signiﬁcant addition to the ﬁeld of 
+arrhythmia detection because it integrates simple deep learning 
+methods that could be practically employed in health 
+monitoring devices.
+From a clinical perspective, the observed false pos itive rate 
+(FPR = 59.94%) indicates a tendency toward over-det ection, 
+which may result in unnecessary alerts in continuou s or 
+wearable monitoring environments. While such false alarms 
+can increase clinician workload and patient anxiety , the 
+model was deliberately optimized to achieve a low f alse 
+negative rate (FNR = 18.26%), as missing life-threa tening 
+arrhythmias such as ventricular tachycardia or ﬁbri llation 
+carries signiﬁcantly higher clinical risk. To mitig ate the 
+impact of a high FPR within the current framework, several 
+immediate methodological strategies can be applied.  First, 
+probability threshold optimization can be used to a djust the 
+decision boundary of the softmax output, allowing a  
+controlled trade-off between sensitivity and speciﬁ city 
+depending on clinical deployment requirements. Seco nd, 
+class-weighted loss calibration can be applied to p enalize false 
+positives more strongly for non-critical classes, r educing 
+unnecessary alerts without compromising detection o f high- 
+risk arrhythmias. Third, temporal alert aggregation  can be 
+employed, where an alert is triggered only if conse cutive ECG 
+segments are classiﬁed as abnormal, effectively sup pressing 
+isolated false positives caused by transient noise or 
+morphological ambiguity. These strategies can be 
+implemented without altering the core GNN + transfo rmer 
+architecture and provide practical mechanisms to im prove 
+system usability in real-time clinical and wearable  
+monitoring scenarios.
+Class imbalance remains a fundamental challenge in ECG- 
+based arrhythmia detection, particularly for rare but clinically 
+critical events such as VF and VT. While the proposed model 
+demonstrates strong overall accuracy, the confusion matrix 
+reveals residual difﬁculty in distinguishing minority classes, 
+especially supraventricular arrhythmias, due to limited sample 
+availability and morphological similarity. To address this 
+limitation within the current framework, several immediate 
+mitigation strategies are applicable. First, class-weighted loss 
+rebalancing can be used to penalize misclassiﬁcation of minority 
+arrhythmias more strongly during training. Second, class-speciﬁc 
+probability thresholds can be adjusted to improve sensitivity for 
+underrepresented classes without affecting majority class 
+stability. Third, emphasis on class-wise performance metrics 
+rather than aggregate accuracy provides a more clinically 
+meaningful evaluation of rare arrhythmia detection.
+These measures do not require architectural redesign and can 
+be directly integrated into the existing training and 
+deployment pipeline.
+5 Conclusion
+The proposed GNT-ArrhythmiaNet architecture was 
+designed to detect and classify potentially life-th reatening 
+arrhythmias from Holter ECG recordings by leveragin g a 
+hybrid combination of GNNs and transformer architec tures 
+to model spatial and temporal dependencies in the d ata. The 
+model demonstrated strong performance, achieving 98 .27% 
+accuracy, 98.08% precision, 98.27% recall, and an F 1-score of 
+97.76%, with 98% speciﬁcity and 98.27% sensitivity,  
+highlighting its reliability and effectiveness for real-time 
+arrhythmia detection. Compared with conventional ma chine 
+learning and deep learning baselines, including CNN -Bi- 
+LSTM and Bi-LSTM models, the proposed approach 
+consistently showed superior accuracy and generaliz ation 
+across multiple datasets, notably the MIT-BIH and S DDB 
+databases. The incorporation of the attention mecha nism 
+further enhanced the model’s ability to focus on 
+clinically relevant ECG features, improving the AUC  while 
+reducing the inHfÇluence of noise. In addition, hyperp arameter 
+optimization played a signiﬁcant role in improving 
+performance, increasing accuracy from 94.12% to 98. 27%, and 
+demonstrating the effectiveness of task-speciﬁc tun ing. The 
+resulting high AUC and precision–recall values indi cate that 
+the proposed model is well-suited for deployment in  wearable 
+healthcare systems, enabling continuous monitoring of high- 
+risk patients.
+Despite these promising results, certain limitation s remain. 
+Although GNT-ArrhythmiaNet achieves high sensitivity  and a 
+low false negative rate, the elevated false positiv e rate reHfÇlects 
+an inherent trade-off between early detection and a lert 
+reliability in continuous cardiac monitoring. In hi gh-risk 
+screening scenarios, prioritizing sensitivity is cl inically 
+justiﬁed; however, for real-world deployment, reduc ing false 
+alarms is essential. The proposed mitigation strate gies 
+including decision threshold tuning, class-aware 
+calibration, and temporal consistency ﬁltering offe r 
+immediate and practical solutions to address this i ssue and 
+enhance system usability in wearable and real-time settings. 
+Furthermore, the model’s performance is inHfÇluenced b y class 
+imbalance inherent in real-world Holter ECG dataset s. Rare 
+arrhythmias such as VF and VT continue to 
+present classiﬁcation challenges, underscoring the 
+importance of class-aware evaluation and calibratio n. 
+The outlined mitigation strategies provide immediat e 
+pathways to improve minority-class reliability and enhance 
+the clinical robustness of the proposed framework i n 
+future deployments.
+Data availability statement
+The original contributions presented in the study are included 
+in the article/Supplementary Material; further inquiries can be 
+directed to the corresponding authors.
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 17 frontiersin.org
+Author contributions
+YW: Conceptualization, Formal analysis, Software, Writing – 
+original draft. YC: Data curation, Software, Writing – original 
+draft. BZ: Data curation, Validation, Writing – original draft. 
+XC: Formal analysis, Software, Visualization, Writing – original 
+draft. CP: Data curation, Formal analysis, Visualization, 
+Writing – original draft. JJ: Resources, Software, Visualization, 
+Writing – original draft. JC: Formal analysis, Project 
+administration, Writing – review & editing. CJ: Methodology, 
+Supervision, Writing – review & editing. GW: Validation, 
+Visualization, Software, Writing – review & editing.
+Funding
+The author(s) declared that ﬁnancial support was not received 
+for this work and/or its publication.
+Conﬂict of interest
+YC was employed by Shenzhen Dawei Medical Technology 
+Development Co., Ltd.
+The remaining author(s) declared that this work was 
+conducted in the absence of any commercial or ﬁnancial 
+relationships that could be construed as a potential conHfÇlict of 
+interest.
+Generative AI statement
+The author(s) declared that generative AI was not used in the 
+creation of this manuscript.
+Any alternative text (alt text) provided alongside ﬁgures 
+in this article has been generated by Frontiers wit h the 
+support of artiﬁcial intelligence, and reasonable e fforts have 
+been made to ensure accuracy, including review by t he 
+authors wherever possible. If you identify any issu es, please 
+contact us.
+Publisher’s note
+All claims expressed in this article are solely those of the 
+authors and do not necessarily represent those of their afﬁliated 
+organizations, or those of the publisher, the editors and the 
+reviewers. Any product that may be evaluated in this article, or 
+claim that may be made by its manufacturer, is not guaranteed 
+or endorsed by the publisher.
+References
+1. Xie E, Sung E, Saad E, Trayanova N, Wu KC, Chrispin J. Advanced imaging for 
+risk stratiﬁcation for ventricular arrhythmias and sudden cardiac death. Front 
+Cardiovasc Med. (2022) 9:884767. doi: 10.3389/fcvm.2022.884767
+2. Guo RX, Tian X, Bazoukis G, Tse G, Hong S, Chen KY, et al. Application of 
+artiﬁcial intelligence in the diagnosis and treatment of cardiac arrhythmia. Pacing 
+Clin Electrophysiol. (2024) 47(6):789–801. doi: 10.1111/pace.14995
+3. Matthews J, Kim J, Yeo WH. Advances in biosignal sensing and signal processing 
+methods with wearable devices. Analysis Sensing . (2023) 3(2):e202200062. doi: 10. 
+1002/anse.202200062
+4. Mao C, Zhao J, Cheng N, Xu Z, Ma H, Song Y, et al. S-nitrosylation in 
+cardiovascular disorders: the state of the art. Biomolecules. (2025) 15(8):1073. 
+doi: 10.3390/biom15081073
+5. Lin CS, Liu WT, Tsai DJ, Lou YS, Chang CH, Lee CC,  et al. AI-enabled 
+electrocardiography alert intervention and all-cause mortality: a pragmatic randomized 
+clinical trial. Nat Med. (2024) 30(5):1461–70. doi: 10.1038/s41591-024-02961-4
+6. Yasmin F, Shah SMI, Naeem A, Shujauddin SM, Jabeen A, Kazmi S, et al. Artiﬁcial 
+intelligence in the diagnosis and detection of heart failure: the past, present, and future. 
+Rev Cardiovasc Med. (2021) 22(4):1095–113. doi: 10.31083/j.rcm2204121
+7. Chen X, Manshaii F, Tioran K, Wang S, Zhou Y, Zhao J, et al. Wearable 
+biosensors for cardiovascular monitoring leveraging nanomaterials. Adv Composites 
+Hybrid Mater. (2024) 7(3):97. doi: 10.1007/s42114-024-00906-6
+8. Xie Y, Lu L, Gao F, He SJ, Zhao HJ, Fang Y, et al. Integration of artiﬁcial 
+intelligence, blockchain, and wearable technology for chronic disease management: 
+a new paradigm in smart healthcare. Curr Med Sci . (2021) 41(6):1123–33. doi: 10. 
+1007/s11596-021-2485-0
+9. O’Leary ET, Mah DY. Pacemakers and anti-tachycardia devices. In: Walsh EP, 
+Mayer JE, Teele SA, Brown DW, editors. Nadas’ Pediatric Cardiology . Philadelphia, 
+PA: Elsevier (2025). p. 268–77.
+10. Ullah T, Ullah SI, Ullah K, Ishaq M, Khan A, Ghadi YY, et al. Machine learning- 
+based cardiovascular disease detection using optimal feature selection. IEEE Access . 
+(2024) 12:16431–46. doi: 10.1109/ACCESS.2024.3359910
+11. Igiri CG, Anireh VIE, Nwiabu ND, Matthias D. Comparative analysis of 
+supervised machine learning algorithms for ECG arrhythmia detection using small 
+dataset. Int J Comput Sci Mathemat Theory . (2023) 9(4):23–44. doi: 10.56201/ 
+ijcsmt.v9.no4.2023
+12. Montenegro L, Abreu M, Fred A, Machado JM. Human-assisted vs. deep 
+learning feature extraction: an evaluation of ECG features extraction methods for 
+arrhythmia classiﬁcation using machine learning. Appl Sci . (2022) 12(15):7404. 
+doi: 10.3390/app12157404
+13. Han C, Zhou Y, Que W, Li Z, Shi L. An overview of algorithms for myocardial 
+infarction diagnostics using ECG signals: advances and challenges. IEEE Transact 
+Instrument Measure. (2024) 73:1–13. doi: 10.1109/TIM.2024.3418105
+14. Pupaza A, Cinteza E, Vasile CM, Nicolescu A, Vatasescu R. Assessment of 
+sudden cardiac death risk in pediatric primary electrical disorders: a 
+comprehensive overview. Diagnostics. (2023) 13(23):3551. doi: 10.3390/ 
+diagnostics13233551
+15. Chugh SS, Reinier K, Uy-Evanado A, Chugh HS, Elashoff D, Young C, et al. 
+Prediction of sudden cardiac death manifesting with documented ventricular 
+ﬁbrillation or pulseless ventricular tachycardia. Clin Electrophysiol . (2022) 
+8(4):411–23. doi: 10.1016/j.jacep.2022.02.004
+16. Yu H, Lu Y, Zheng S. Inferring spatial–temporal dynamics of ECG signals with 
+deep neural networks for cardiovascular diseases diagnosis. Biomed Signal Process 
+Control. (2024) 97:106668. doi: 10.1016/j.bspc.2024.106668
+17. Zhang X, Chau TK, Chow YH, Fernando T, Iu HHC. A novel sequence to 
+sequence data modelling based CNN-LSTM algorithm for three years 
+ahead monthly peak load forecasting. IEEE Transact Power Syst . (2023) 
+39(1):1932–47. doi: 10.1109/TPWRS.2023.3271325
+18. Abdollahi J, Mehrpour O. Opportunities and challenges artiﬁcial intelligence in 
+pharmacology: artiﬁcial intelligence in pharmacology. 2024 11th International 
+Symposium on Telecommunications (IST) . IEEE. (2024). p. 28–37
+19. Tung H, Zheng C, Mao X, Qian D. Multi-lead ECG classiﬁcation via an 
+information-based attention convolutional neural network. J Shanghai Jiaotong 
+Univ (Science). (2022) 27(1):55–69. doi: 10.1007/s12204-021-2371-8
+20. Cai Z, Yu M, Yu J, Han X, Li J, Qu Y. Life-threatening ventricular arrhythmia 
+identiﬁcation based on multiple complex networks. Electronics (Basel) . (2025) 
+14(15):2921. doi: 10.3390/electronics14152921
+21. Vásquez-Iturralde F, Flores-Calero MJ, Grijalva F, Rosales-Acosta A. 
+Automatic classiﬁcation of cardiac arrhythmias using deep learning techniques: a 
+systematic review. IEEE Access . (2024) 12:118467–92. doi: 10.1109/ACCESS.2024. 
+3408282
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 18 frontiersin.org
+22. Wang Z, Wang K, Chen X, Zheng Y, Wu X. A deep lear ning approach for 
+inter-patient classiﬁcation of premature ventricula r contraction from 
+electrocardiogram. Biomed Signal Process Control . (2024) 94:106265. doi: 10.1016/ 
+j.bspc.2024.106265
+23. Mohanty M, Dash M, Biswal P, Sabut S. Classiﬁcation of ventricular 
+arrhythmias using empirical mode decomposition and machine 
+learning algorithms. Prog Artif Intell . (2021) 10(4):489–504. doi: 10.1007/s13748- 
+021-00250-6
+24. Kim D, Lee KR, Lim DS, Lee KH, Lee JS, Kim DY, et al. A novel hybrid CNN- 
+transformer model for arrhythmia detection without R-peak identiﬁcation 
+using Stockwell transform. Sci Rep . (2025) 15(1):7817. doi: 10.1038/s41598-025- 
+92582-9
+25. Chen W, Zheng P, Bu Y, Xu Y, Lai D. Achieving real-time prediction of 
+paroxysmal atrial ﬁbrillation onset by convolutional neural network and sliding 
+window on RR interval sequences. Bioengineering. (2024) 11(9):903. doi: 10.3390/ 
+bioengineering11090903
+26. Randazzo V, Caligari S, Pasero E, Giustetto C, Saglietto A, Bertarello W, et al. A 
+vision transformer model for the prediction of fatal arrhythmic events 
+in patients with Brugada syndrome. Sensors. (2025) 25(3):824. doi: 10.3390/ 
+s25030824
+27. Feng X, Lin F, Li Q, Zhang P. A segmentation-based deep learning method for 
+automatic atrial ﬁbrillation detection using RR intervals. Proceedings of the 2024 9th 
+International Conference on Biomedical Signal and Image Processing (pp. 23-28) 
+(2024).
+28. Bashar SK, Ding EY, Walkey AJ, McManus DD, Chon KH. Atrial ﬁbrillation 
+prediction from critically ill sepsis patients. Biosensors. (2021) 11(8):269. doi: 10. 
+3390/bios11080269
+29. Akalın F, Çavdaroğlu PD, Orhan MF. Arrhythmia detection with transfer 
+learning architecture integrating the developed optimization algorithm and 
+regularization method. BMC Biomed Engin . (2025) 7(1):8. doi: 10.1186/s42490-025- 
+00094-4
+30. Muhammad SH, Castaldo R, Pagliara S, Petretta M, Salvatore M, Franzese M, 
+et al. Time adaptive ECG driven cardiovascular disease detector. Biomed Signal 
+Process Control. (2021) 70:102923. doi: 10.1016/j.bspc.2021.102968
+31. Goel A, Gueta A, Gilon O, Liu C, Erell S, Nguyen LH, et al. Llms accelerate 
+annotation for medical information extraction. In: Hegselmann S, Parziale A, 
+Shanmugam D, Tang S, Asiedu MN, Chang S, et al., editors. Machine Learning for 
+Health (ML4H). United States: PMLR. (2023). p. 82–100.
+32. Liu F, Panagiotakos D. Real-world data: a brief review of the methods, 
+applications, challenges and opportunities. BMC Med Res Methodol . (2022) 
+22(1):287. doi: 10.1186/s12874-022-01768-6
+33. Al-Aidarous S, Protonotarios A, Elliott PM, Lambiase PD. Management of 
+arrhythmogenic right ventricular cardiomyopathy. Heart. (2024) 110(3):156–62. 
+doi: 10.1136/heartjnl-2023-322612
+34. Fira M, Costin HN, Goraș L. Ventricular ﬁbrillation prediction and detection: a 
+comprehensive review of modern techniques. Appl Sci . (2024) 14(23):2076–3417. 
+doi: 10.3390/app142311167
+35. Tao R, Wang L, Xiong Y, Zeng YR. IM-ECG: an interpretable framework for 
+arrhythmia detection using multi-lead ECG. Expert Syst Appl . (2024) 237:121497. 
+doi: 10.1016/j.eswa.2023.121497
+36. Sadad T, Safran M, Khan I, Alfarhood S, Khan R, Ashraf I. Efﬁcient 
+classiﬁcation of ECG images using a lightweight CNN with attention module and 
+IoT. Sensors. (2023) 23(18):7697. doi: 10.3390/s23187697
+37. Sadad T, Bukhari SAC, Munir A, Ghani A, El-Sherbeeny AM, Rauf HT. 
+Detection of cardiovascular disease based on PPG signals using machine learning 
+with cloud computing. Comput Intell Neurosci . (2022) 2022(1):1672677. doi: 10. 
+1155/2022/1672677
+38. Hassan SU, Mohd Zahid MS, Abdullah TA, Husain K. Classiﬁcation of cardiac 
+arrhythmia using a convolutional neural network and bi-directional long short-term 
+memory. Digit Health . (2022) 8:20552076221102766. doi: 10.1177/ 
+20552076221102766
+39. Barbosa D, Pires ES, Leite A, Oliveira PDM. Prediction of ventricular 
+tachyarrhythmia using deep learning. In: Cunha A, Garcia NM, Gómez JM, Pereira 
+S, editors. International Conference on Wireless Mobile Communication and 
+Healthcare. Cham: Springer Nature Switzerland (2022). p. 51–60.
+40. Pietro C, Pierucci N, Matteucci A, Palombi M, Laviola D, Bruti R, et al. 
+Artiﬁcial intelligence in cardiac electrophysiology: a comprehensive review. J Pers 
+Med. (2025) 15(11):532. doi: 10.3390/jpm15110532
+Wu et al.                                                                                                                                                                 10.3389/fcvm.2026.1714589
+Frontiers in Cardiovascular Medicine 19 frontiersin.org

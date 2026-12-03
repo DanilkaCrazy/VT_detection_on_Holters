@@ -1,0 +1,168 @@
+{
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.8631063029170036,
+      "val_auprc": 0.8516815461486924
+    },
+    {
+      "epoch": 2,
+      "loss": 0.7976510487496853,
+      "val_auprc": 0.8222775616169988
+    },
+    {
+      "epoch": 3,
+      "loss": 0.7604478485882282,
+      "val_auprc": 0.808509236544326
+    },
+    {
+      "epoch": 4,
+      "loss": 0.7414044886827469,
+      "val_auprc": 0.8080121146186328
+    },
+    {
+      "epoch": 5,
+      "loss": 0.7353924959897995,
+      "val_auprc": 0.7971307457540706
+    },
+    {
+      "epoch": 6,
+      "loss": 0.7213622368872166,
+      "val_auprc": 0.8000658355606025
+    },
+    {
+      "epoch": 7,
+      "loss": 0.7098392117768526,
+      "val_auprc": 0.8037849999940527
+    },
+    {
+      "epoch": 8,
+      "loss": 0.7051436603069305,
+      "val_auprc": 0.8031423677724732
+    },
+    {
+      "epoch": 9,
+      "loss": 0.6950062029063702,
+      "val_auprc": 0.8087448596652875
+    },
+    {
+      "epoch": 10,
+      "loss": 0.6891214698553085,
+      "val_auprc": 0.8104274480992371
+    },
+    {
+      "epoch": 11,
+      "loss": 0.6837601624429226,
+      "val_auprc": 0.821915836558069
+    },
+    {
+      "epoch": 12,
+      "loss": 0.6825814228504896,
+      "val_auprc": 0.821915836558069
+    },
+    {
+      "epoch": 13,
+      "loss": 0.6764268521219492,
+      "val_auprc": 0.8195725240643805
+    },
+    {
+      "epoch": 14,
+      "loss": 0.6750839464366436,
+      "val_auprc": 0.8205971552393876
+    },
+    {
+      "epoch": 15,
+      "loss": 0.6734658069908619,
+      "val_auprc": 0.8138072024294936
+    },
+    {
+      "epoch": 16,
+      "loss": 0.6657416224479675,
+      "val_auprc": 0.8027776522695087
+    },
+    {
+      "epoch": 17,
+      "loss": 0.6644442193210125,
+      "val_auprc": 0.8084710099815
+    },
+    {
+      "epoch": 18,
+      "loss": 0.6666700728237629,
+      "val_auprc": 0.8045289203251247
+    },
+    {
+      "epoch": 19,
+      "loss": 0.6637701969593763,
+      "val_auprc": 0.8045289203251247
+    },
+    {
+      "epoch": 20,
+      "loss": 0.6580667104572058,
+      "val_auprc": 0.8045289203251247
+    }
+  ],
+  "temperature": 0.953915248975193,
+  "val_auprc": 0.8045289203251247,
+  "val_ece_raw": 0.13290533897551624,
+  "val_ece_calibrated": 0.13066511838273567,
+  "precision_at_0.9": 1.0,
+  "recall_at_0.9": 0.19047619047619047,
+  "max_val_probability": 0.9513992667198181,
+  "held_out": [
+    {
+      "record_id": "210",
+      "truth": 2,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 360,
+      "mean_probability": 0.3642903863141934,
+      "max_probability": 0.7170647382736206,
+      "n_above_tau": 0
+    },
+    {
+      "record_id": "221",
+      "truth": 2,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 360,
+      "mean_probability": 0.23715640043632852,
+      "max_probability": 0.5304192900657654,
+      "n_above_tau": 0
+    },
+    {
+      "record_id": "605",
+      "truth": 1,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 419,
+      "mean_probability": 0.37085613170927634,
+      "max_probability": 0.9175385236740112,
+      "n_above_tau": 2
+    },
+    {
+      "record_id": "612",
+      "truth": 1,
+      "n_events": 1,
+      "sensitivity": 0.0,
+      "fa_per_hour": 1.7142857142857142,
+      "n_windows": 419,
+      "mean_probability": 0.31017317327721877,
+      "max_probability": 0.950849711894989,
+      "n_above_tau": 15
+    },
+    {
+      "record_id": "x_233",
+      "truth": 2,
+      "n_events": 0,
+      "sensitivity": 0.0,
+      "fa_per_hour": 0.0,
+      "n_windows": 119,
+      "mean_probability": 0.1862103015560062,
+      "max_probability": 0.38075876235961914,
+      "n_above_tau": 0
+    }
+  ]
+}

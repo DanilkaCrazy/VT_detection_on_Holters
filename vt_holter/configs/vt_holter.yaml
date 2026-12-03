@@ -1,0 +1,18 @@
+# VT→Holter pipeline configuration.
+# Override the raw-data root with CARDIO_DATA_ROOT or edit data_root below.
+data_root: "../ECG_detection/data/raw"
+fs_target: 500
+window_s: 10.0
+stride_ratio: 0.5
+tau_on: 0.85
+tau_off: 0.60
+min_consecutive: 3
+max_gap_s: 3.0
+min_event_s: 15.0
+band_low: 0.5
+band_high: 40.0
+seed: 42
+ontology_version: "1.2"
+model_version: "vt_holter_v1"
+amplitude_mode: "grand"
+n_slots: 12
