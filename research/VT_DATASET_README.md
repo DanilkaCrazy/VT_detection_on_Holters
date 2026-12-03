@@ -134,4 +134,4 @@ python research/compare_window_sizes.py
 python research/beat_level_probe.py
 ```
 
-Тесты: `python -m pytest -q` → 65 passed.
+Тесты: `python -m pytest -q` → 70 passed.
